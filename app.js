@@ -584,11 +584,15 @@ function renderPersonasView(engine) {
     const callBadge = m.seguimiento === 'Llamar' ? `<span class="pill pill-danger">Llamar</span>` : '';
     const mentor = getHermanoMayor(p);
     const mentorWa = mentor ? buildWhatsAppUrl(mentor.whatsapp) : '';
+    const waHref = buildWhatsAppUrl(p.whatsapp);
     const hasPhone = Boolean((p.whatsapp || '').trim());
 
     const actions = [];
     if (hasPhone) {
       actions.push(`<button type="button" class="action-link copy" onclick="copyPhoneNumber('${escapeAttr(p.whatsapp)}')">Copiar número</button>`);
+    }
+    if (waHref) {
+      actions.push(`<a class="action-link whatsapp" href="${waHref}" target="_blank" rel="noopener">WhatsApp</a>`);
     }
     if (p.tipo === 'Nuevo' && mentor) {
       if (mentorWa) {
