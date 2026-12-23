@@ -5,31 +5,32 @@
 
 const STORAGE_KEY = 'vision_salvadora_asistencia_2027_v1';
 const THEME_KEY = 'vision_salvadora_theme_v1';
+const ADMIN_PASSWORD = 'jesusteama';
 
 const INITIAL_PEOPLE = [
-  { id: 'p-5', name: 'Alamna', grupo: 'Joven', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-6', name: 'Alexandra', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-7', name: 'Ana', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-8', name: 'Anderson', grupo: 'Joven', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-9', name: 'Basilia', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-10', name: 'Belkis', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-11', name: 'Benjamín', grupo: 'Joven', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-12', name: 'Edith Julenny', grupo: 'Joven', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-13', name: 'Francia', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-14', name: 'Jeremy', grupo: 'Joven', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-15', name: 'Jeslainy', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-16', name: 'Johanny', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-17', name: 'Leidy', grupo: 'Joven', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-18', name: 'María', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-19', name: 'Mariluz', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-20', name: 'Máxima', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-21', name: 'Nena', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-22', name: 'Pastor Luis Friman', grupo: 'Adulto', tipo: 'Miembro', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-23', name: 'Pastora Judith', grupo: 'Adulto', tipo: 'Miembro', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-24', name: 'Rosa', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-25', name: 'Solangi', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-26', name: 'Vianney', grupo: 'Joven', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
-  { id: 'p-27', name: 'Xiomara', grupo: '', tipo: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} }
+  { id: 'p-5', name: 'Alamna', grupo: 'Joven', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-6', name: 'Alexandra', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-7', name: 'Ana', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-8', name: 'Anderson', grupo: 'Joven', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-9', name: 'Basilia', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-10', name: 'Belkis', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-11', name: 'Benjamín', grupo: 'Joven', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-12', name: 'Edith Julenny', grupo: 'Joven', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-13', name: 'Francia', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-14', name: 'Jeremy', grupo: 'Joven', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-15', name: 'Jeslainy', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-16', name: 'Johanny', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-17', name: 'Leidy', grupo: 'Joven', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-18', name: 'María', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-19', name: 'Mariluz', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-20', name: 'Máxima', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-21', name: 'Nena', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-22', name: 'Pastor Luis Friman', grupo: 'Adulto', tipo: 'Miembro', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-23', name: 'Pastora Judith', grupo: 'Adulto', tipo: 'Miembro', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-24', name: 'Rosa', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-25', name: 'Solangi', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-26', name: 'Vianney', grupo: 'Joven', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
+  { id: 'p-27', name: 'Xiomara', grupo: '', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} }
 ];
 
 const MONTHS_ES = [
@@ -105,7 +106,9 @@ let state = loadState();
 let currentView = 'lista';
 let listaFilter = 'todos';
 let personasFilter = 'activos';
+let llamarFilter = 'todos';
 let cultosFilter = 'con-datos';
+let editorModeEnabled = false;
 
 function loadState() {
   try {
@@ -119,6 +122,11 @@ function loadState() {
     if (!Array.isArray(parsed.people) || !Array.isArray(parsed.sessions)) {
       throw new Error('Estructura inválida');
     }
+    parsed.people = parsed.people.map(p => ({
+      hermanoMayorId: '',
+      ...p,
+      marks: p.marks || {}
+    }));
     return parsed;
   } catch {
     const def = cloneInitialState();
@@ -190,8 +198,21 @@ function formatDateShort(iso) {
   return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
 }
 
+function buildWhatsAppUrl(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (!digits) return '';
+  return `https://wa.me/${digits.length === 10 ? '1' + digits : digits}`;
+}
+
+function getHermanoMayor(person) {
+  if (!person || person.tipo !== 'Nuevo' || !person.hermanoMayorId) return null;
+  const mentor = state.people.find(x => x.id === person.hermanoMayorId);
+  if (!mentor || mentor.tipo !== 'Miembro') return null;
+  return mentor;
+}
+
 /* ==========================================================================
-   MOTOR DE CÁLCULO (Réplica Excel + regla 2+ Ausentes y Visitantes en Llamar)
+   MOTOR DE CÁLCULO (Réplica Excel + regla 2+ Ausentes, Visitantes y Nuevos)
    ========================================================================== */
 function computeEngine() {
   const regularSessions = state.sessions.filter(s => !s.isActivity);
@@ -253,7 +274,7 @@ function computeEngine() {
       .map(s => s.key)
   );
 
-  // 4. Métricas por persona + Llamar (2+ Ausentes 'A' en cualquier sesión o Visitantes)
+  // 4. Métricas por persona + Llamar (2+ Ausentes 'A', Nuevos y Visitantes)
   const personMetrics = {};
   const callList = [];
 
@@ -277,6 +298,7 @@ function computeEngine() {
     const isEmpty = !p.name.trim();
     const isInactive = p.tipo === 'Inactivo';
     const isVisitor = p.tipo === 'Visitante';
+    const isNuevo = p.tipo === 'Nuevo';
 
     if (!isEmpty && !isInactive && trackedSundayKeys.size > 0) {
       for (const s of regularSessions) {
@@ -288,7 +310,16 @@ function computeEngine() {
     }
 
     const hasTwoOrMoreAbsences = !isEmpty && !isInactive && absentCount >= 2;
-    const seguimiento = hasTwoOrMoreAbsences ? 'Llamar' : (isVisitor && !isEmpty ? 'Visitante' : '');
+    const categories = [];
+    if (!isEmpty && !isInactive) {
+      if (isNuevo) categories.push('Nuevo');
+      if (hasTwoOrMoreAbsences) categories.push('Ausencias');
+      if (isVisitor) categories.push('Visitante');
+    }
+
+    const seguimiento = hasTwoOrMoreAbsences
+      ? 'Llamar'
+      : (isNuevo ? 'Nuevo' : (isVisitor && !isEmpty ? 'Visitante' : ''));
 
     const metric = {
       asistencias,
@@ -296,11 +327,13 @@ function computeEngine() {
       seguimiento,
       missedSundays,
       absentCount,
-      isVisitorOnly: isVisitor && !hasTwoOrMoreAbsences
+      categories,
+      isNuevo,
+      isVisitorOnly: isVisitor && !hasTwoOrMoreAbsences && !isNuevo
     };
     personMetrics[p.id] = metric;
 
-    if (!isEmpty && !isInactive && (hasTwoOrMoreAbsences || isVisitor)) {
+    if (categories.length > 0) {
       callList.push({ person: p, ...metric });
     }
   }
@@ -369,7 +402,21 @@ function renderAll() {
   renderLlamarView(engine);
   renderCultosView(engine);
   renderResumenView(engine);
+  renderEditorMenuState();
   updateBadges(engine);
+}
+
+function renderEditorMenuState() {
+  const btn = document.getElementById('btnToggleEditorMode');
+  const title = document.getElementById('editorModeTitle');
+  const desc = document.getElementById('editorModeDesc');
+  if (!btn || !title || !desc) return;
+
+  btn.classList.toggle('editor-active', editorModeEnabled);
+  title.textContent = editorModeEnabled ? 'Modo Editor (Activado)' : 'Modo Editor (Desactivado)';
+  desc.textContent = editorModeEnabled
+    ? 'Puedes borrar personas desde el panel Personas · Toca para desactivar'
+    : 'Requiere contraseña para habilitar el borrado de personas';
 }
 
 function updateBadges(engine) {
@@ -431,7 +478,7 @@ function renderListaView(engine) {
     if (listaFilter === 'sin-marcar') return mark === '';
     if (listaFilter === 'P' || listaFilter === 'A' || listaFilter === 'E') return mark === listaFilter;
     if (listaFilter === 'Adulto' || listaFilter === 'Joven' || listaFilter === 'Niño') return p.grupo === listaFilter;
-    if (listaFilter === 'Visitante' || listaFilter === 'Familia Ivis Kids') return p.tipo === listaFilter;
+    if (listaFilter === 'Nuevo' || listaFilter === 'Visitante' || listaFilter === 'Familia Ivis Kids') return p.tipo === listaFilter;
     return p.tipo !== 'Inactivo';
   });
 
@@ -446,7 +493,9 @@ function renderListaView(engine) {
     const m = engine.personMetrics[p.id];
     const callTag = m.seguimiento === 'Llamar' ? `<span class="pill pill-danger">Llamar</span>` : '';
     const groupTag = p.grupo ? `<span class="pill pill-neutral">${escapeHtml(p.grupo)}</span>` : '';
-    const typeTag = p.tipo ? `<span class="pill ${p.tipo === 'Visitante' ? 'pill-visitor' : 'pill-blue'}">${escapeHtml(p.tipo)}</span>` : '';
+    const typeClass = p.tipo === 'Visitante' ? 'pill-visitor' : (p.tipo === 'Nuevo' ? 'pill-nuevo' : 'pill-blue');
+    const typeTag = p.tipo ? `<span class="pill ${typeClass}">${escapeHtml(p.tipo)}</span>` : '';
+    const mentor = getHermanoMayor(p);
 
     return `
       <article class="person-card status-${mark}">
@@ -456,6 +505,7 @@ function renderListaView(engine) {
             <div class="person-meta">
               ${groupTag}${typeTag}
               <span>${m.asistencias} asist.</span>
+              ${mentor ? `<span>· Hno/a Mayor: ${escapeHtml(mentor.name)}</span>` : ''}
               ${p.sector ? `<span>· ${escapeHtml(p.sector)}</span>` : ''}
             </div>
           </div>
@@ -473,13 +523,44 @@ function renderListaView(engine) {
   }).join('');
 }
 
+function updatePersonasCounts() {
+  const counts = {
+    activos: state.people.filter(p => p.tipo !== 'Inactivo').length,
+    todos: state.people.length,
+    Miembro: state.people.filter(p => p.tipo === 'Miembro').length,
+    Nuevo: state.people.filter(p => p.tipo === 'Nuevo').length,
+    Visitante: state.people.filter(p => p.tipo === 'Visitante').length,
+    'Familia Ivis Kids': state.people.filter(p => p.tipo === 'Familia Ivis Kids').length,
+    Inactivo: state.people.filter(p => p.tipo === 'Inactivo').length,
+    'sin-tipo': state.people.filter(p => !p.tipo).length
+  };
+
+  const map = {
+    'pCount-activos': counts.activos,
+    'pCount-todos': counts.todos,
+    'pCount-Miembro': counts.Miembro,
+    'pCount-Nuevo': counts.Nuevo,
+    'pCount-Visitante': counts.Visitante,
+    'pCount-Ivis': counts['Familia Ivis Kids'],
+    'pCount-Inactivo': counts.Inactivo,
+    'pCount-sin-tipo': counts['sin-tipo']
+  };
+
+  Object.entries(map).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  });
+}
+
 function renderPersonasView(engine) {
+  updatePersonasCounts();
   const q = document.getElementById('searchPersonas').value.trim().toLowerCase();
   document.getElementById('totalPersonasCount').textContent = state.people.length;
 
   const filtered = state.people.filter(p => {
     if (q) {
-      const hay = `${p.name} ${p.whatsapp} ${p.sector} ${p.invitedBy} ${p.notes}`.toLowerCase();
+      const mentor = getHermanoMayor(p);
+      const hay = `${p.name} ${p.whatsapp} ${p.sector} ${p.invitedBy} ${p.notes} ${mentor?.name || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     if (personasFilter === 'activos') return p.tipo !== 'Inactivo';
@@ -497,11 +578,28 @@ function renderPersonasView(engine) {
   el.innerHTML = filtered.map(p => {
     const m = engine.personMetrics[p.id];
     const tipoBadge = p.tipo
-      ? `<span class="pill ${p.tipo === 'Inactivo' ? 'pill-neutral' : (p.tipo === 'Visitante' ? 'pill-visitor' : 'pill-blue')}">${escapeHtml(p.tipo)}</span>`
+      ? `<span class="pill ${p.tipo === 'Inactivo' ? 'pill-neutral' : (p.tipo === 'Visitante' ? 'pill-visitor' : (p.tipo === 'Nuevo' ? 'pill-nuevo' : 'pill-blue'))}">${escapeHtml(p.tipo)}</span>`
       : `<span class="pill pill-neutral">Sin tipo</span>`;
     const grupoBadge = p.grupo ? `<span class="pill pill-purple">${escapeHtml(p.grupo)}</span>` : '';
     const callBadge = m.seguimiento === 'Llamar' ? `<span class="pill pill-danger">Llamar</span>` : '';
+    const mentor = getHermanoMayor(p);
+    const mentorWa = mentor ? buildWhatsAppUrl(mentor.whatsapp) : '';
     const hasPhone = Boolean((p.whatsapp || '').trim());
+
+    const actions = [];
+    if (hasPhone) {
+      actions.push(`<button type="button" class="action-link copy" onclick="copyPhoneNumber('${escapeAttr(p.whatsapp)}')">Copiar número</button>`);
+    }
+    if (p.tipo === 'Nuevo' && mentor) {
+      if (mentorWa) {
+        actions.push(`<a class="action-link mentor" href="${mentorWa}" target="_blank" rel="noopener">Hno/a Mayor · WhatsApp</a>`);
+      } else {
+        actions.push(`<button type="button" class="action-link mentor" onclick="openPersonModal('${mentor.id}')">Hno/a Mayor: ${escapeHtml(mentor.name)}</button>`);
+      }
+    }
+    if (editorModeEnabled) {
+      actions.push(`<button type="button" class="action-link delete" onclick="deletePerson('${p.id}')">Borrar</button>`);
+    }
 
     return `
       <article class="person-card" onclick="openPersonModal('${p.id}')" style="cursor:pointer;">
@@ -512,13 +610,14 @@ function renderPersonasView(engine) {
               ${grupoBadge}${tipoBadge}
               <span>${m.asistencias} asist.</span>
               <span>· Última: ${formatDateShort(m.ultimaVez)}</span>
+              ${mentor ? `<span>· Hno/a Mayor: ${escapeHtml(mentor.name)}</span>` : ''}
               ${p.whatsapp ? `<span>· ${escapeHtml(p.whatsapp)}</span>` : ''}
             </div>
           </div>
         </div>
-        ${hasPhone ? `
+        ${actions.length ? `
           <div class="card-actions" onclick="event.stopPropagation();">
-            <button type="button" class="action-link copy" onclick="copyPhoneNumber('${escapeAttr(p.whatsapp)}')">Copiar número</button>
+            ${actions.join('')}
           </div>
         ` : ''}
       </article>
@@ -526,32 +625,70 @@ function renderPersonasView(engine) {
   }).join('');
 }
 
+function updateLlamarCounts(engine) {
+  const counts = {
+    todos: engine.callList.length,
+    Nuevo: engine.callList.filter(x => x.categories.includes('Nuevo')).length,
+    Ausencias: engine.callList.filter(x => x.categories.includes('Ausencias')).length,
+    Visitante: engine.callList.filter(x => x.categories.includes('Visitante')).length
+  };
+
+  Object.entries(counts).forEach(([key, val]) => {
+    const el = document.getElementById(`lCount-${key}`);
+    if (el) el.textContent = val;
+  });
+}
+
 function renderLlamarView(engine) {
+  updateLlamarCounts(engine);
+
   const ctx = document.getElementById('llamarContextText');
-  ctx.innerHTML = `Se listan quienes tienen <strong>2 o más marcas de Ausente (A)</strong> y los <strong>Visitantes</strong> (resaltados en morado). La excusa (<strong>E</strong>) no cuenta como falta.`;
+  ctx.innerHTML = `Se listan quienes tienen <strong>2+ ausencias (A)</strong>, los <strong>Nuevos</strong> (verde azulado) y los <strong>Visitantes</strong> (morado). La excusa (<strong>E</strong>) no cuenta como falta.`;
+
+  const q = (document.getElementById('searchLlamar')?.value || '').trim().toLowerCase();
+
+  const filtered = engine.callList.filter(({ person: p, categories }) => {
+    if (llamarFilter !== 'todos' && !categories.includes(llamarFilter)) {
+      return false;
+    }
+    if (q) {
+      const mentor = getHermanoMayor(p);
+      const hay = `${p.name} ${p.sector} ${p.invitedBy} ${p.notes} ${mentor?.name || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
 
   const listEl = document.getElementById('llamarList');
-  if (!engine.callList.length) {
-    listEl.innerHTML = `<div class="empty-state">No hay personas pendientes de llamar ni visitantes registrados.</div>`;
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty-state">No hay personas en Llamar con este filtro o búsqueda.</div>`;
     return;
   }
 
-  listEl.innerHTML = engine.callList.map(({ person: p, ultimaVez, absentCount, isVisitorOnly }) => {
-    const digits = (p.whatsapp || '').replace(/\D/g, '');
-    const waHref = digits ? `https://wa.me/${digits.length === 10 ? '1' + digits : digits}` : '';
-    const cardClass = isVisitorOnly ? 'status-visitor' : 'status-A';
-    const badgeHtml = isVisitorOnly
-      ? `<span class="pill pill-visitor">Visitante</span>`
-      : `<span class="pill pill-danger">${absentCount} ausencias</span>`;
+  listEl.innerHTML = filtered.map(({ person: p, ultimaVez, absentCount, categories }) => {
+    const waHref = buildWhatsAppUrl(p.whatsapp);
+    const hasAusencias = categories.includes('Ausencias');
+    const isNuevo = categories.includes('Nuevo');
+    const isVisitor = categories.includes('Visitante');
+
+    const cardClass = hasAusencias ? 'status-A' : (isNuevo ? 'status-nuevo' : 'status-visitor');
+    const badges = [];
+    if (isNuevo) badges.push(`<span class="pill pill-nuevo">Nuevo</span>`);
+    if (hasAusencias) badges.push(`<span class="pill pill-danger">${absentCount} ausencias</span>`);
+    if (isVisitor) badges.push(`<span class="pill pill-visitor">Visitante</span>`);
+
+    const mentor = getHermanoMayor(p);
+    const mentorWa = mentor ? buildWhatsAppUrl(mentor.whatsapp) : '';
 
     return `
       <article class="person-card ${cardClass}">
         <div class="person-top">
           <div>
-            <h3 class="person-name">${escapeHtml(p.name)} ${badgeHtml}</h3>
+            <h3 class="person-name">${escapeHtml(p.name)} ${badges.join(' ')}</h3>
             <div class="person-meta">
               ${p.sector ? `<span>Sector: ${escapeHtml(p.sector)}</span>` : ''}
               <span>· Última vez: ${formatDateShort(ultimaVez)}</span>
+              ${mentor ? `· Hno/a Mayor: ${escapeHtml(mentor.name)}` : ''}
               ${p.invitedBy ? `· Invitado por: ${escapeHtml(p.invitedBy)}` : ''}
             </div>
             ${p.notes ? `<div class="person-meta"><em>${escapeHtml(p.notes)}</em></div>` : ''}
@@ -563,6 +700,11 @@ function renderLlamarView(engine) {
         <div class="card-actions">
           ${p.whatsapp ? `<button type="button" class="action-link copy" onclick="copyPhoneNumber('${escapeAttr(p.whatsapp)}')">Copiar número</button>` : ''}
           ${waHref ? `<a class="action-link whatsapp" href="${waHref}" target="_blank" rel="noopener">WhatsApp</a>` : `<button type="button" class="action-link" onclick="openPersonModal('${p.id}')">Agregar WhatsApp</button>`}
+          ${isNuevo && mentor ? (
+            mentorWa
+              ? `<a class="action-link mentor" href="${mentorWa}" target="_blank" rel="noopener">Contactar Hno/a Mayor</a>`
+              : `<button type="button" class="action-link mentor" onclick="openPersonModal('${mentor.id}')">Hno/a Mayor sin WA</button>`
+          ) : ''}
           <button type="button" class="action-link" onclick="jumpToSessionAndEdit('${p.id}')">Ver / Editar</button>
         </div>
       </article>
@@ -698,6 +840,39 @@ function closeModal(id) {
   document.getElementById(id).classList.add('hidden');
 }
 
+function populateHermanoMayorOptions(currentPersonId = '', selectedId = '') {
+  const select = document.getElementById('personHermanoMayor');
+  if (!select) return;
+
+  const members = state.people
+    .filter(p => p.tipo === 'Miembro' && p.id !== currentPersonId && p.name.trim())
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+
+  select.innerHTML =
+    `<option value="">— Sin asignar —</option>` +
+    members.map(m => {
+      const waNote = m.whatsapp ? ` (${m.whatsapp})` : '';
+      return `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}${escapeHtml(waNote)}</option>`;
+    }).join('');
+
+  select.value = selectedId || '';
+}
+
+function syncHermanoMayorField(currentPersonId = '', selectedId = '') {
+  const typeVal = document.getElementById('personType').value;
+  const wrap = document.getElementById('hermanoMayorGroup');
+  const select = document.getElementById('personHermanoMayor');
+  if (!wrap || !select) return;
+
+  if (typeVal === 'Nuevo') {
+    populateHermanoMayorOptions(currentPersonId, selectedId);
+    wrap.classList.remove('hidden');
+  } else {
+    wrap.classList.add('hidden');
+    select.value = '';
+  }
+}
+
 function openPersonModal(personId = null) {
   const form = document.getElementById('personForm');
   form.reset();
@@ -711,6 +886,7 @@ function openPersonModal(personId = null) {
     document.getElementById('personName').value = p.name;
     document.getElementById('personGroup').value = p.grupo || '';
     document.getElementById('personType').value = p.tipo || '';
+    syncHermanoMayorField(p.id, p.hermanoMayorId || '');
     document.getElementById('personWhatsapp').value = p.whatsapp || '';
     document.getElementById('personFirstVisit').value = p.firstVisit || '';
     document.getElementById('personSector').value = p.sector || '';
@@ -727,10 +903,40 @@ function openPersonModal(personId = null) {
     document.getElementById('personModalTitle').textContent = 'Nueva persona';
     document.getElementById('personId').value = '';
     document.getElementById('personType').value = 'Visitante';
+    syncHermanoMayorField('', '');
     preview.classList.add('hidden');
   }
 
   openModal('personModal');
+}
+
+function verifyAdminPassword(actionLabel) {
+  const input = prompt(`Contraseña requerida para ${actionLabel}:`);
+  if (input === null) return false;
+  if (input !== ADMIN_PASSWORD) {
+    showToast('Contraseña incorrecta');
+    return false;
+  }
+  return true;
+}
+
+function deletePerson(personId) {
+  if (!editorModeEnabled) {
+    showToast('Activa el Modo Editor primero');
+    return;
+  }
+  const person = state.people.find(p => p.id === personId);
+  if (!person) return;
+  if (!confirm(`¿Borrar permanentemente a "${person.name}" y su historial de asistencia?`)) return;
+
+  state.people = state.people.filter(p => p.id !== personId);
+  state.people.forEach(p => {
+    if (p.hermanoMayorId === personId) p.hermanoMayorId = '';
+  });
+
+  saveState();
+  renderAll();
+  showToast(`"${person.name}" eliminada`);
 }
 
 /* ==========================================================================
@@ -744,14 +950,15 @@ function exportJson() {
 
 function exportCsv() {
   const engine = computeEngine();
-  const headers = ['Nombre', 'Grupo', 'Tipo', 'WhatsApp', 'Sector', 'Primera vez', 'Invitado por', 'Notas', 'Asistencias', 'Última vez', 'Ausencias (A)', 'Seguimiento'];
+  const headers = ['Nombre', 'Grupo', 'Tipo', 'Hermano/a Mayor', 'WhatsApp', 'Sector', 'Primera vez', 'Invitado por', 'Notas', 'Asistencias', 'Última vez', 'Ausencias (A)', 'Seguimiento'];
   const sessionHeaders = state.sessions.map(s => s.isActivity ? s.label : s.date);
   const rows = [headers.concat(sessionHeaders)];
 
   for (const p of state.people) {
     const m = engine.personMetrics[p.id];
+    const mentor = getHermanoMayor(p);
     const base = [
-      p.name, p.grupo, p.tipo, p.whatsapp, p.sector, p.firstVisit, p.invitedBy, p.notes,
+      p.name, p.grupo, p.tipo, mentor ? mentor.name : '', p.whatsapp, p.sector, p.firstVisit, p.invitedBy, p.notes,
       m.asistencias, m.ultimaVez, m.absentCount, m.seguimiento
     ];
     const marks = state.sessions.map(s => p.marks[s.key] || '');
@@ -770,7 +977,6 @@ function isApkBuilderWebView() {
 }
 
 async function downloadBlob(blob, filename) {
-  // 1. Intento estándar en navegadores normales (Chrome, Safari, Edge, etc.)
   if (!isApkBuilderWebView()) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -783,7 +989,6 @@ async function downloadBlob(blob, filename) {
     return;
   }
 
-  // 2. En WebView de Website 2 APK Builder: intentar Web Share API con archivo
   try {
     const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -795,7 +1000,6 @@ async function downloadBlob(blob, filename) {
     if (err && err.name === 'AbortError') return;
   }
 
-  // 3. Respaldo garantizado: copiar contenido al portapapeles para pegar y guardar
   try {
     const text = await blob.text();
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -845,22 +1049,26 @@ function printReport(type) {
       </table>
     `;
   } else if (type === 'llamar') {
-    title = 'Equipo de visitas · Personas para llamar y visitantes';
+    title = 'Equipo de visitas · Personas para llamar, nuevos y visitantes';
     summaryBar = `<span>Total en lista: <strong>${engine.callList.length}</strong></span>`;
     tableHtml = `
       <table class="print-table">
-        <thead><tr><th>Nombre</th><th>Tipo / Motivo</th><th>WhatsApp</th><th>Sector</th><th>Última vez</th><th>Notas</th></tr></thead>
+        <thead><tr><th>Nombre</th><th>Tipo / Motivo</th><th>Hno/a Mayor</th><th>WhatsApp</th><th>Sector</th><th>Notas</th></tr></thead>
         <tbody>
-          ${engine.callList.length ? engine.callList.map(({ person: p, absentCount, isVisitorOnly, ultimaVez }) => `
-            <tr>
-              <td>${escapeHtml(p.name)}</td>
-              <td>${isVisitorOnly ? 'Visitante' : `${absentCount} ausencias (A)`}</td>
-              <td>${escapeHtml(p.whatsapp || '—')}</td>
-              <td>${escapeHtml(p.sector || '—')}</td>
-              <td>${formatDateShort(ultimaVez)}</td>
-              <td>${escapeHtml(p.notes || '—')}</td>
-            </tr>
-          `).join('') : `<tr><td colspan="6">Sin personas pendientes de llamar.</td></tr>`}
+          ${engine.callList.length ? engine.callList.map(({ person: p, absentCount, categories }) => {
+            const mentor = getHermanoMayor(p);
+            const motivos = categories.map(c => c === 'Ausencias' ? `${absentCount} ausencias (A)` : c).join(', ');
+            return `
+              <tr>
+                <td>${escapeHtml(p.name)}</td>
+                <td>${escapeHtml(motivos)}</td>
+                <td>${escapeHtml(mentor?.name || '—')}</td>
+                <td>${escapeHtml(p.whatsapp || '—')}</td>
+                <td>${escapeHtml(p.sector || '—')}</td>
+                <td>${escapeHtml(p.notes || '—')}</td>
+              </tr>
+            `;
+          }).join('') : `<tr><td colspan="6">Sin personas pendientes de llamar.</td></tr>`}
         </tbody>
       </table>
     `;
@@ -927,7 +1135,6 @@ function printReport(type) {
 
   closeModal('printModal');
 
-  // En WebView de APK Builder, window.print() suele no hacer nada: copiamos/compartimos el reporte
   if (isApkBuilderWebView()) {
     const plainText = area.innerText.trim();
     if (navigator.share) {
@@ -1065,13 +1272,21 @@ function bindEvents() {
   document.getElementById('btnQuickAdd').addEventListener('click', () => openPersonModal(null));
   document.getElementById('btnAddPerson').addEventListener('click', () => openPersonModal(null));
 
+  document.getElementById('personType').addEventListener('change', () => {
+    const currentId = document.getElementById('personId').value;
+    const existing = currentId ? state.people.find(x => x.id === currentId) : null;
+    syncHermanoMayorField(currentId, existing?.hermanoMayorId || '');
+  });
+
   document.getElementById('personForm').addEventListener('submit', e => {
     e.preventDefault();
     const id = document.getElementById('personId').value;
+    const tipoVal = document.getElementById('personType').value;
     const payload = {
       name: document.getElementById('personName').value.trim(),
       grupo: document.getElementById('personGroup').value,
-      tipo: document.getElementById('personType').value,
+      tipo: tipoVal,
+      hermanoMayorId: tipoVal === 'Nuevo' ? document.getElementById('personHermanoMayor').value : '',
       whatsapp: document.getElementById('personWhatsapp').value.trim(),
       firstVisit: document.getElementById('personFirstVisit').value,
       sector: document.getElementById('personSector').value.trim(),
@@ -1097,6 +1312,7 @@ function bindEvents() {
   // Búsquedas
   document.getElementById('searchLista').addEventListener('input', () => renderListaView(computeEngine()));
   document.getElementById('searchPersonas').addEventListener('input', () => renderPersonasView(computeEngine()));
+  document.getElementById('searchLlamar').addEventListener('input', () => renderLlamarView(computeEngine()));
 
   // Chips de filtro
   document.getElementById('listaFilterChips').addEventListener('click', e => {
@@ -1115,6 +1331,14 @@ function bindEvents() {
     renderPersonasView(computeEngine());
   });
 
+  document.getElementById('llamarFilterChips').addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    llamarFilter = chip.dataset.lfilter;
+    document.querySelectorAll('#llamarFilterChips .chip').forEach(c => c.classList.toggle('active', c === chip));
+    renderLlamarView(computeEngine());
+  });
+
   document.getElementById('cultosFilterChips').addEventListener('click', e => {
     const chip = e.target.closest('.chip');
     if (!chip) return;
@@ -1123,7 +1347,7 @@ function bindEvents() {
     renderCultosView(computeEngine());
   });
 
-  // Exportar / Importar / Reset
+  // Exportar / Importar / Modo Editor / Reset
   document.getElementById('btnExportJson').addEventListener('click', exportJson);
   document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
 
@@ -1137,6 +1361,11 @@ function bindEvents() {
         if (!Array.isArray(imported.people) || !Array.isArray(imported.sessions)) {
           throw new Error('Archivo no compatible');
         }
+        imported.people = imported.people.map(p => ({
+          hermanoMayorId: '',
+          ...p,
+          marks: p.marks || {}
+        }));
         state = imported;
         saveState();
         closeModal('menuModal');
@@ -1150,7 +1379,22 @@ function bindEvents() {
     e.target.value = '';
   });
 
+  document.getElementById('btnToggleEditorMode').addEventListener('click', () => {
+    if (editorModeEnabled) {
+      editorModeEnabled = false;
+      renderAll();
+      showToast('Modo Editor desactivado');
+      return;
+    }
+    if (!verifyAdminPassword('activar el Modo Editor')) return;
+    editorModeEnabled = true;
+    closeModal('menuModal');
+    renderAll();
+    showToast('Modo Editor activado');
+  });
+
   document.getElementById('btnResetData').addEventListener('click', () => {
+    if (!verifyAdminPassword('restablecer los datos iniciales')) return;
     if (!confirm('¿Restablecer a las 23 personas iniciales del Excel 2027? Se borrarán los cambios actuales.')) return;
     state = cloneInitialState();
     state.activeSessionKey = findClosestSessionKey(state.sessions);
@@ -1196,7 +1440,11 @@ function normalizeRemoteState(remote) {
   return {
     church: remote.church || state.church,
     year: remote.year || state.year,
-    people: remote.people.map(p => ({ ...p, marks: p.marks || {} })),
+    people: remote.people.map(p => ({
+      hermanoMayorId: '',
+      ...p,
+      marks: p.marks || {}
+    })),
     sessions: remote.sessions,
     activeSessionKey: remote.activeSessionKey || state.activeSessionKey,
     updatedAt: Number(remote.updatedAt || 0)

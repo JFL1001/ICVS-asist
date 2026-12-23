@@ -118,6 +118,7 @@
         <button type="button" class="chip" data-filter="Adulto">Adultos</button>
         <button type="button" class="chip" data-filter="Joven">Jóvenes</button>
         <button type="button" class="chip" data-filter="Niño">Niños</button>
+        <button type="button" class="chip" data-filter="Nuevo">Nuevos</button>
         <button type="button" class="chip" data-filter="Visitante">Visitantes</button>
         <button type="button" class="chip" data-filter="Familia Ivis Kids">Ivis Kids</button>
       </div>
@@ -147,13 +148,14 @@
       </div>
 
       <div class="chips-scroll" id="personasFilterChips">
-        <button type="button" class="chip active" data-pfilter="activos">Activos</button>
-        <button type="button" class="chip" data-pfilter="todos">Todos</button>
-        <button type="button" class="chip" data-pfilter="Miembro">Miembros</button>
-        <button type="button" class="chip" data-pfilter="Visitante">Visitantes</button>
-        <button type="button" class="chip" data-pfilter="Familia Ivis Kids">Ivis Kids</button>
-        <button type="button" class="chip" data-pfilter="Inactivo">Inactivos</button>
-        <button type="button" class="chip" data-pfilter="sin-tipo">Sin clasificar</button>
+        <button type="button" class="chip active" data-pfilter="activos">Activos <span class="chip-count" id="pCount-activos">0</span></button>
+        <button type="button" class="chip" data-pfilter="todos">Todos <span class="chip-count" id="pCount-todos">0</span></button>
+        <button type="button" class="chip" data-pfilter="Miembro">Miembros <span class="chip-count" id="pCount-Miembro">0</span></button>
+        <button type="button" class="chip" data-pfilter="Nuevo">Nuevos <span class="chip-count" id="pCount-Nuevo">0</span></button>
+        <button type="button" class="chip" data-pfilter="Visitante">Visitantes <span class="chip-count" id="pCount-Visitante">0</span></button>
+        <button type="button" class="chip" data-pfilter="Familia Ivis Kids">Ivis Kids <span class="chip-count" id="pCount-Ivis">0</span></button>
+        <button type="button" class="chip" data-pfilter="Inactivo">Inactivos <span class="chip-count" id="pCount-Inactivo">0</span></button>
+        <button type="button" class="chip" data-pfilter="sin-tipo">Sin clasificar <span class="chip-count" id="pCount-sin-tipo">0</span></button>
       </div>
 
       <div id="peopleList" class="cards-list"></div>
@@ -164,14 +166,28 @@
       <div class="section-header">
         <div>
           <h2 class="section-title">Equipo de visitas</h2>
-          <p class="section-subtitle">Personas con 2 o más ausencias (A) y visitantes</p>
+          <p class="section-subtitle">Nuevos, personas con 2+ ausencias (A) y visitantes</p>
         </div>
         <span class="pill pill-danger pill-lg" id="llamarHeaderBadge">0</span>
       </div>
 
       <div class="info-banner">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <p id="llamarContextText">Se listan quienes tienen <strong>2 o más marcas de Ausente (A)</strong> y los <strong>Visitantes</strong> (resaltados en otro color).</p>
+        <p id="llamarContextText">Se listan quienes tienen <strong>2 o más marcas de Ausente (A)</strong>, los <strong>Nuevos</strong> y los <strong>Visitantes</strong>.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchLlamar" placeholder="Buscar por nombre, sector, invitado por..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="chips-scroll" id="llamarFilterChips">
+        <button type="button" class="chip active" data-lfilter="todos">Todos <span class="chip-count" id="lCount-todos">0</span></button>
+        <button type="button" class="chip" data-lfilter="Nuevo">Nuevos <span class="chip-count" id="lCount-Nuevo">0</span></button>
+        <button type="button" class="chip" data-lfilter="Ausencias">Ausencias <span class="chip-count" id="lCount-Ausencias">0</span></button>
+        <button type="button" class="chip" data-lfilter="Visitante">Visitantes <span class="chip-count" id="lCount-Visitante">0</span></button>
       </div>
 
       <div id="llamarList" class="cards-list"></div>
@@ -294,11 +310,19 @@
             <select id="personType">
               <option value="">— Sin definir —</option>
               <option value="Miembro">Miembro</option>
+              <option value="Nuevo">Nuevo</option>
               <option value="Visitante">Visitante</option>
               <option value="Familia Ivis Kids">Familia Ivis Kids</option>
               <option value="Inactivo">Inactivo</option>
             </select>
           </div>
+        </div>
+        <!-- Casilla desplegable visible únicamente cuando Tipo = "Nuevo" -->
+        <div class="form-group hidden" id="hermanoMayorGroup">
+          <label for="personHermanoMayor">Hermano/a Mayor</label>
+          <select id="personHermanoMayor">
+            <option value="">— Sin asignar —</option>
+          </select>
         </div>
         <div class="form-row-2">
           <div class="form-group">
@@ -386,6 +410,13 @@
               <span>P / A / E, nuevos, inactivos y seguimiento</span>
             </div>
           </button>
+          <button type="button" class="menu-item danger" id="btnToggleEditorMode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <div>
+              <strong id="editorModeTitle">Modo Editor (Desactivado)</strong>
+              <span id="editorModeDesc">Requiere contraseña para habilitar el borrado de personas</span>
+            </div>
+          </button>
           <button type="button" class="menu-item danger" id="btnResetData">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             <div>
@@ -458,10 +489,10 @@
         <div class="guide-item"><strong>Las marcas:</strong> <span class="badge-inline p">P</span> presente · <span class="badge-inline a">A</span> ausente · <span class="badge-inline e">E</span> excusa (avisó que no podía venir).</div>
         <div class="guide-item"><strong>1. La lista:</strong> Cada persona va una sola vez en <em>Personas</em> con su nombre, grupo, tipo, WhatsApp, sector, quién la invitó y notas.</div>
         <div class="guide-item"><strong>2. En cada fecha:</strong> Elige cualquier día, mes y año en el calendario de <em>Lista</em>, selecciona si es <em>Culto</em> o <em>Actividad</em> y marca P, A o E.</div>
-        <div class="guide-item"><strong>3. Persona nueva:</strong> Agrégala con tipo «Visitante» y la fecha de su primer culto en «Primera vez en culto».</div>
-        <div class="guide-item"><strong>4. No borres personas:</strong> Si alguien se fue de la iglesia, cambia su tipo a «Inactivo». Así no se pierde su historial.</div>
+        <div class="guide-item"><strong>3. Persona nueva:</strong> Agrégala con tipo «Visitante» o «Nuevo» (si es Nuevo, puedes asignarle su Hermano/a Mayor).</div>
+        <div class="guide-item"><strong>4. No borres personas:</strong> Si alguien se fue de la iglesia, cambia su tipo a «Inactivo». Si necesitas borrar definitivamente, activa el <em>Modo Editor</em>.</div>
         <div class="guide-item"><strong>5. Actividades especiales:</strong> Elige cualquier fecha y cambia el tipo a «Actividad» para poder ponerle nombre (vigilias, campañas, aniversario).</div>
-        <div class="guide-item"><strong>6. Equipo de visitas:</strong> En <em>Llamar</em> salen automáticamente quienes tengan 2 o más ausencias (A) y los Visitantes (en otro color).</div>
+        <div class="guide-item"><strong>6. Equipo de visitas:</strong> En <em>Llamar</em> salen automáticamente quienes tengan 2 o más ausencias (A), los Nuevos y los Visitantes (cada uno con su color).</div>
         <div class="guide-item"><strong>7. Automático:</strong> Las pestañas <em>Cultos</em>, <em>Resumen</em> y <em>Llamar</em> se calculan solas en todo momento.</div>
       </div>
     </div>
