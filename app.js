@@ -764,13 +764,49 @@ function exportCsv() {
   showToast('CSV listo para Excel');
 }
 
-function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+function isApkBuilderWebView() {
+  const ua = navigator.userAgent || '';
+  return /wv|WebView/i.test(ua) && /Android/i.test(ua);
+}
+
+async function downloadBlob(blob, filename) {
+  // 1. Intento estándar en navegadores normales (Chrome, Safari, Edge, etc.)
+  if (!isApkBuilderWebView()) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    return;
+  }
+
+  // 2. En WebView de Website 2 APK Builder: intentar Web Share API con archivo
+  try {
+    const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: filename });
+      showToast(`Listo para guardar: ${filename}`);
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+
+  // 3. Respaldo garantizado: copiar contenido al portapapeles para pegar y guardar
+  try {
+    const text = await blob.text();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      fallbackCopy(text);
+    }
+    showToast(`APK Builder bloquea blob: · ${filename} copiado al portapapeles`);
+  } catch {
+    showToast('En la APK no se puede descargar directo; usa el navegador para exportar');
+  }
 }
 
 /* ==========================================================================
