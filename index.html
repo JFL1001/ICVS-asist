@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="description" content="Registro semanal de asistencia · Iglesia Cristiana Visión Salvadora Inc." />
+  <title>Asistencia ICVS · Visión Salvadora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Cabecera superior -->
+  <header class="app-header no-print">
+    <div class="header-left">
+      <div class="brand-logo-wrap">
+        <img src="LOGO.png" alt="Logo ICVS" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" />
+        <div class="brand-badge" style="display:none;" aria-hidden="true">VS</div>
+      </div>
+      <div class="brand-text">
+        <h1 class="app-title">Asistencia ICVS</h1>
+        <p class="app-subtitle">Iglesia Cristiana Visión Salvadora</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="btnToggleTheme" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="btnOpenPrint" title="Imprimir reporte" aria-label="Imprimir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="btnOpenMenu" title="Opciones, datos y guía" aria-label="Más opciones">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="app-main no-print">
+
+    <!-- ==================== VISTA 1: PASAR LISTA ==================== -->
+    <section id="view-lista" class="view active" aria-label="Pasar lista">
+      <!-- Selector de fecha libre (calendario) + tipo culto/actividad -->
+      <div class="card session-card">
+        <div class="session-row">
+          <button type="button" class="nav-arrow" id="btnPrevSession" aria-label="Día anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="session-picker-wrap">
+            <label for="sessionDateInput" class="sr-only">Elegir fecha del culto o actividad</label>
+            <div class="session-controls-grid">
+              <input type="date" id="sessionDateInput" class="session-select session-date-input" />
+              <select id="sessionTypeSelect" class="session-select session-type-select" aria-label="Tipo de reunión">
+                <option value="Culto">Culto</option>
+                <option value="Actividad">Actividad</option>
+              </select>
+            </div>
+            <div class="session-meta">
+              <span id="sessionTypeBadge" class="pill pill-blue">Domingo</span>
+              <span id="sessionActivityName" class="pill pill-purple hidden"></span>
+              <span id="sessionMonthDot" class="pill pill-amber hidden" title="Cuenta para seguimiento del mes actual">● Mes de seguimiento</span>
+            </div>
+          </div>
+          <button type="button" class="nav-arrow" id="btnNextSession" aria-label="Día siguiente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <!-- Botón para renombrar si es Actividad -->
+        <button type="button" class="btn-subtle btn-full hidden" id="btnRenameActivity">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Renombrar esta actividad especial
+        </button>
+
+        <!-- Contadores en vivo del culto -->
+        <div class="mini-stats-grid">
+          <div class="mini-stat stat-p">
+            <span class="mini-stat-value" id="statPresentes">0</span>
+            <span class="mini-stat-label">Presentes</span>
+          </div>
+          <div class="mini-stat stat-a">
+            <span class="mini-stat-value" id="statAusentes">0</span>
+            <span class="mini-stat-label">Ausentes</span>
+          </div>
+          <div class="mini-stat stat-e">
+            <span class="mini-stat-value" id="statExcusas">0</span>
+            <span class="mini-stat-label">Excusas</span>
+          </div>
+          <div class="mini-stat stat-n">
+            <span class="mini-stat-value" id="statSinMarcar">0</span>
+            <span class="mini-stat-label">Pend.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de búsqueda y filtros -->
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchLista" placeholder="Buscar persona por nombre o sector..." autocomplete="off" />
+        </div>
+        <button type="button" class="btn-primary btn-sm" id="btnQuickAdd" title="Nueva persona">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Nueva</span>
+        </button>
+      </div>
+
+      <!-- Chips de filtro rápido -->
+      <div class="chips-scroll" id="listaFilterChips" role="group" aria-label="Filtrar lista">
+        <button type="button" class="chip active" data-filter="todos">Todos</button>
+        <button type="button" class="chip" data-filter="sin-marcar">Sin marcar</button>
+        <button type="button" class="chip" data-filter="P">Presentes</button>
+        <button type="button" class="chip" data-filter="A">Ausentes</button>
+        <button type="button" class="chip" data-filter="E">Excusas</button>
+        <button type="button" class="chip" data-filter="Adulto">Adultos</button>
+        <button type="button" class="chip" data-filter="Joven">Jóvenes</button>
+        <button type="button" class="chip" data-filter="Niño">Niños</button>
+        <button type="button" class="chip" data-filter="Visitante">Visitantes</button>
+        <button type="button" class="chip" data-filter="Familia Ivis Kids">Ivis Kids</button>
+      </div>
+
+      <!-- Lista de tarjetas para marcar P / A / E -->
+      <div id="attendanceList" class="cards-list"></div>
+    </section>
+
+    <!-- ==================== VISTA 2: PERSONAS (REGISTRO) ==================== -->
+    <section id="view-personas" class="view" aria-label="Directorio de personas">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Registro de personas</h2>
+          <p class="section-subtitle"><span id="totalPersonasCount">0</span> registradas · No borre filas, pase a «Inactivo»</p>
+        </div>
+        <button type="button" class="btn-primary btn-sm" id="btnAddPerson">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Agregar</span>
+        </button>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchPersonas" placeholder="Buscar por nombre, WhatsApp, sector..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="chips-scroll" id="personasFilterChips">
+        <button type="button" class="chip active" data-pfilter="activos">Activos</button>
+        <button type="button" class="chip" data-pfilter="todos">Todos</button>
+        <button type="button" class="chip" data-pfilter="Miembro">Miembros</button>
+        <button type="button" class="chip" data-pfilter="Visitante">Visitantes</button>
+        <button type="button" class="chip" data-pfilter="Familia Ivis Kids">Ivis Kids</button>
+        <button type="button" class="chip" data-pfilter="Inactivo">Inactivos</button>
+        <button type="button" class="chip" data-pfilter="sin-tipo">Sin clasificar</button>
+      </div>
+
+      <div id="peopleList" class="cards-list"></div>
+    </section>
+
+    <!-- ==================== VISTA 3: LLAMAR (SEGUIMIENTO) ==================== -->
+    <section id="view-llamar" class="view" aria-label="Personas para llamar o visitar">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Equipo de visitas</h2>
+          <p class="section-subtitle">Personas con 2 o más ausencias (A) y visitantes</p>
+        </div>
+        <span class="pill pill-danger pill-lg" id="llamarHeaderBadge">0</span>
+      </div>
+
+      <div class="info-banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <p id="llamarContextText">Se listan quienes tienen <strong>2 o más marcas de Ausente (A)</strong> y los <strong>Visitantes</strong> (resaltados en otro color).</p>
+      </div>
+
+      <div id="llamarList" class="cards-list"></div>
+    </section>
+
+    <!-- ==================== VISTA 4: POR CULTO ==================== -->
+    <section id="view-cultos" class="view" aria-label="Estadísticas por culto">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Por culto</h2>
+          <p class="section-subtitle">Desglose automático de cultos y actividades</p>
+        </div>
+      </div>
+
+      <div class="chips-scroll" id="cultosFilterChips">
+        <button type="button" class="chip active" data-cfilter="con-datos">Con asistencia</button>
+        <button type="button" class="chip" data-cfilter="Domingo">Domingos</button>
+        <button type="button" class="chip" data-cfilter="Miércoles">Miércoles</button>
+        <button type="button" class="chip" data-cfilter="Actividad">Actividades</button>
+        <button type="button" class="chip" data-cfilter="todos">Todos</button>
+      </div>
+
+      <div id="cultosList" class="cards-list"></div>
+    </section>
+
+    <!-- ==================== VISTA 5: RESUMEN 2027 ==================== -->
+    <section id="view-resumen" class="view" aria-label="Resumen anual 2027">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Resumen 2027</h2>
+          <p class="section-subtitle">Indicadores y metas del año</p>
+        </div>
+        <button type="button" class="btn-subtle btn-sm" id="btnPrintFromSummary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimir
+        </button>
+      </div>
+
+      <!-- Tarjetas de metas anuales -->
+      <div id="goalsGrid" class="goals-grid"></div>
+
+      <!-- Tabla Mes por mes -->
+      <div class="card table-card">
+        <h3 class="card-heading">Mes por mes · 2027</h3>
+        <div class="table-scroll">
+          <table class="data-table" id="monthlyTable">
+            <thead>
+              <tr>
+                <th>Mes</th>
+                <th class="num">Dom.</th>
+                <th class="num">Prom. D</th>
+                <th class="num">Miér.</th>
+                <th class="num">Prom. M</th>
+                <th class="num">Nuevas</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navegación inferior fija (estilo app móvil) -->
+  <nav class="bottom-nav no-print" aria-label="Navegación principal">
+    <button type="button" class="nav-item active" data-view="lista">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Lista</span>
+    </button>
+    <button type="button" class="nav-item" data-view="personas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Personas</span>
+    </button>
+    <button type="button" class="nav-item" data-view="llamar">
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span class="nav-badge hidden" id="navLlamarBadge">0</span>
+      </div>
+      <span>Llamar</span>
+    </button>
+    <button type="button" class="nav-item" data-view="cultos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Cultos</span>
+    </button>
+    <button type="button" class="nav-item" data-view="resumen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Resumen</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: AGREGAR / EDITAR PERSONA ==================== -->
+  <div class="modal-backdrop hidden no-print" id="personModal" role="dialog" aria-modal="true" aria-labelledby="personModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="personModalTitle">Nueva persona</h2>
+        <button type="button" class="icon-btn" data-close-modal="personModal" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="personForm" class="modal-body">
+        <input type="hidden" id="personId" />
+        <div class="form-group">
+          <label for="personName">Nombre completo *</label>
+          <input type="text" id="personName" required placeholder="Ej. María Pérez" autocomplete="name" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="personGroup">Grupo</label>
+            <select id="personGroup">
+              <option value="">— Sin definir —</option>
+              <option value="Adulto">Adulto</option>
+              <option value="Joven">Joven</option>
+              <option value="Niño">Niño</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="personType">Tipo</label>
+            <select id="personType">
+              <option value="">— Sin definir —</option>
+              <option value="Miembro">Miembro</option>
+              <option value="Visitante">Visitante</option>
+              <option value="Familia Ivis Kids">Familia Ivis Kids</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="personWhatsapp">WhatsApp</label>
+            <input type="tel" id="personWhatsapp" placeholder="809-000-0000" />
+          </div>
+          <div class="form-group">
+            <label for="personFirstVisit">Primera vez en culto</label>
+            <input type="date" id="personFirstVisit" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="personSector">Sector</label>
+            <input type="text" id="personSector" placeholder="Ej. Las Antillas" />
+          </div>
+          <div class="form-group">
+            <label for="personInvitedBy">Invitado por</label>
+            <input type="text" id="personInvitedBy" placeholder="Nombre de quien invitó" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="personNotes">Notas</label>
+          <textarea id="personNotes" rows="3" placeholder="Peticiones de oración, detalles de visita, etc."></textarea>
+        </div>
+
+        <!-- Resumen rápido al editar -->
+        <div class="person-stats-preview hidden" id="personStatsPreview">
+          <div><strong id="previewAsistencias">0</strong><span>Asistencias</span></div>
+          <div><strong id="previewUltima">—</strong><span>Última vez</span></div>
+          <div><strong id="previewEstado">OK</strong><span>Seguimiento</span></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-subtle" data-close-modal="personModal">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar persona</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: OPCIONES, DATOS Y GUÍA ==================== -->
+  <div class="modal-backdrop hidden no-print" id="menuModal" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="menuModalTitle">Datos y opciones</h2>
+        <button type="button" class="icon-btn" data-close-modal="menuModal" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="menu-section">
+          <h3 class="menu-label">Respaldo e intercambio</h3>
+          <button type="button" class="menu-item" id="btnExportJson">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <div>
+              <strong>Exportar respaldo (.JSON)</strong>
+              <span>Guarda el 100% de personas, marcas y actividades</span>
+            </div>
+          </button>
+          <button type="button" class="menu-item" id="btnExportCsv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+            <div>
+              <strong>Exportar tabla (.CSV para Excel)</strong>
+              <span>Abre el registro completo en Excel o Google Sheets</span>
+            </div>
+          </button>
+          <label class="menu-item file-label" for="inputImportJson">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div>
+              <strong>Importar respaldo (.JSON)</strong>
+              <span>Restaura un archivo exportado anteriormente</span>
+            </div>
+            <input type="file" id="inputImportJson" accept=".json,application/json" hidden />
+          </label>
+        </div>
+
+        <div class="menu-section">
+          <h3 class="menu-label">Ayuda rápida (Cómo usar)</h3>
+          <button type="button" class="menu-item" id="btnOpenGuide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div>
+              <strong>Ver guía de uso y reglas</strong>
+              <span>P / A / E, nuevos, inactivos y seguimiento</span>
+            </div>
+          </button>
+          <button type="button" class="menu-item danger" id="btnResetData">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <div>
+              <strong>Restablecer datos iniciales</strong>
+              <span>Vuelve a las 23 personas del Excel 2027</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: IMPRESIÓN PROFESIONAL ==================== -->
+  <div class="modal-backdrop hidden no-print" id="printModal" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="printModalTitle">Imprimir reporte</h2>
+        <button type="button" class="icon-btn" data-close-modal="printModal" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Elige qué documento deseas generar con formato limpio de hoja impresa:</p>
+        <div class="print-options">
+          <button type="button" class="menu-item" data-print-type="session">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+            <div>
+              <strong>Hoja del culto actual</strong>
+              <span>Lista de asistencia del culto seleccionado</span>
+            </div>
+          </button>
+          <button type="button" class="menu-item" data-print-type="llamar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/></svg>
+            <div>
+              <strong>Lista para llamar / visitar</strong>
+              <span>Ideal para entregar al equipo de visitas</span>
+            </div>
+          </button>
+          <button type="button" class="menu-item" data-print-type="resumen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <div>
+              <strong>Resumen anual 2027</strong>
+              <span>Metas, promedios y desglose mes por mes</span>
+            </div>
+          </button>
+          <button type="button" class="menu-item" data-print-type="cultos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <div>
+              <strong>Historial por culto</strong>
+              <span>Todos los cultos con asistencia registrada</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GUÍA DE USO ==================== -->
+  <div class="modal-backdrop hidden no-print" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="guideModalTitle">Cómo usar el registro</h2>
+        <button type="button" class="icon-btn" data-close-modal="guideModal" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body guide-content">
+        <div class="guide-item"><strong>Las marcas:</strong> <span class="badge-inline p">P</span> presente · <span class="badge-inline a">A</span> ausente · <span class="badge-inline e">E</span> excusa (avisó que no podía venir).</div>
+        <div class="guide-item"><strong>1. La lista:</strong> Cada persona va una sola vez en <em>Personas</em> con su nombre, grupo, tipo, WhatsApp, sector, quién la invitó y notas.</div>
+        <div class="guide-item"><strong>2. En cada fecha:</strong> Elige cualquier día, mes y año en el calendario de <em>Lista</em>, selecciona si es <em>Culto</em> o <em>Actividad</em> y marca P, A o E.</div>
+        <div class="guide-item"><strong>3. Persona nueva:</strong> Agrégala con tipo «Visitante» y la fecha de su primer culto en «Primera vez en culto».</div>
+        <div class="guide-item"><strong>4. No borres personas:</strong> Si alguien se fue de la iglesia, cambia su tipo a «Inactivo». Así no se pierde su historial.</div>
+        <div class="guide-item"><strong>5. Actividades especiales:</strong> Elige cualquier fecha y cambia el tipo a «Actividad» para poder ponerle nombre (vigilias, campañas, aniversario).</div>
+        <div class="guide-item"><strong>6. Equipo de visitas:</strong> En <em>Llamar</em> salen automáticamente quienes tengan 2 o más ausencias (A) y los Visitantes (en otro color).</div>
+        <div class="guide-item"><strong>7. Automático:</strong> Las pestañas <em>Cultos</em>, <em>Resumen</em> y <em>Llamar</em> se calculan solas en todo momento.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación Toast -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+  <!-- Contenedor exclusivo para impresión limpia -->
+  <div id="printArea" class="print-only" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
