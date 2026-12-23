@@ -823,8 +823,8 @@ function printReport(type) {
   let tableHtml = '';
 
   if (type === 'session') {
-    const s = state.sessions.find(x => x.key === state.activeSessionKey);
-    const stat = engine.sessionMap[s.key];
+    const s = state.sessions.find(x => x.key === state.activeSessionKey) || state.sessions[0];
+    const stat = engine.sessionMap[s.key] || { presentes: 0, ausentes: 0, excusas: 0 };
     title = `Lista de asistencia · ${formatSessionTitle(s)}`;
     summaryBar = `<span>Presentes: <strong>${stat.presentes}</strong></span><span>Ausentes: <strong>${stat.ausentes}</strong></span><span>Excusas: <strong>${stat.excusas}</strong></span>`;
     tableHtml = `
@@ -926,6 +926,22 @@ function printReport(type) {
   `;
 
   closeModal('printModal');
+
+  // En WebView de APK Builder, window.print() suele no hacer nada: copiamos/compartimos el reporte
+  if (isApkBuilderWebView()) {
+    const plainText = area.innerText.trim();
+    if (navigator.share) {
+      navigator.share({ title, text: plainText }).catch(() => {
+        fallbackCopy(plainText);
+        showToast('Reporte copiado al portapapeles');
+      });
+    } else {
+      fallbackCopy(plainText);
+      showToast('Reporte copiado al portapapeles para imprimir/enviar');
+    }
+    return;
+  }
+
   setTimeout(() => window.print(), 120);
 }
 
