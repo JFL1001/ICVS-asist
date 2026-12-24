@@ -26,7 +26,7 @@
     </div>
     <div class="header-actions">
       <button type="button" class="icon-btn" id="btnToggleTheme" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l1.41 1.41M19.07 4.93l1.41 1.41"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
       <button type="button" class="icon-btn" id="btnOpenPrint" title="Imprimir reporte" aria-label="Imprimir">
@@ -62,6 +62,7 @@
               <span id="sessionTypeBadge" class="pill pill-blue">Domingo</span>
               <span id="sessionActivityName" class="pill pill-purple hidden"></span>
               <span id="sessionMonthDot" class="pill pill-amber hidden" title="Cuenta para seguimiento del mes actual">● Mes de seguimiento</span>
+              <span id="sessionLockBadge" class="pill pill-neutral hidden">Guardado</span>
             </div>
           </div>
           <button type="button" class="nav-arrow" id="btnNextSession" aria-label="Día siguiente">
@@ -125,6 +126,18 @@
 
       <!-- Lista de tarjetas para marcar P / A / E -->
       <div id="attendanceList" class="cards-list"></div>
+
+      <!-- Cierre / bloqueo por día al final de la lista -->
+      <div class="card session-save-bar" id="sessionSaveBar">
+        <div class="session-save-info">
+          <strong id="sessionSaveTitle">Lista abierta</strong>
+          <span id="sessionSaveHint">Al guardar, se bloquean Presente, Ausente y Excusa de este día.</span>
+        </div>
+        <div class="session-save-actions">
+          <button type="button" class="btn-subtle hidden" id="btnEditSessionDay">Editar</button>
+          <button type="button" class="btn-primary" id="btnSaveSessionDay">Guardar</button>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== VISTA 2: PERSONAS (REGISTRO) ==================== -->
@@ -213,17 +226,21 @@
       <div id="cultosList" class="cards-list"></div>
     </section>
 
-    <!-- ==================== VISTA 5: RESUMEN 2027 ==================== -->
-    <section id="view-resumen" class="view" aria-label="Resumen anual 2027">
+    <!-- ==================== VISTA 5: RESUMEN ==================== -->
+    <section id="view-resumen" class="view" aria-label="Resumen anual">
       <div class="section-header">
         <div>
-          <h2 class="section-title">Resumen 2027</h2>
+          <h2 class="section-title" id="summaryTitle">Resumen 2027</h2>
           <p class="section-subtitle">Indicadores y metas del año</p>
         </div>
-        <button type="button" class="btn-subtle btn-sm" id="btnPrintFromSummary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-          Imprimir
-        </button>
+        <div class="summary-header-actions">
+          <label for="summaryYearSelect" class="sr-only">Seleccionar año</label>
+          <select id="summaryYearSelect" class="year-select" aria-label="Seleccionar año del resumen"></select>
+          <button type="button" class="btn-subtle btn-sm" id="btnPrintFromSummary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimir
+          </button>
+        </div>
       </div>
 
       <!-- Tarjetas de metas anuales -->
@@ -231,7 +248,7 @@
 
       <!-- Tabla Mes por mes -->
       <div class="card table-card">
-        <h3 class="card-heading">Mes por mes · 2027</h3>
+        <h3 class="card-heading" id="monthlyHeading">Mes por mes · 2027</h3>
         <div class="table-scroll">
           <table class="data-table" id="monthlyTable">
             <thead>
@@ -414,7 +431,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             <div>
               <strong id="editorModeTitle">Modo Editor (Desactivado)</strong>
-              <span id="editorModeDesc">Requiere contraseña para habilitar el borrado de personas</span>
+              <span id="editorModeDesc">Requiere contraseña para habilitar el borrado y edición de días guardados</span>
             </div>
           </button>
           <button type="button" class="menu-item danger" id="btnResetData">
@@ -459,8 +476,8 @@
           <button type="button" class="menu-item" data-print-type="resumen">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             <div>
-              <strong>Resumen anual 2027</strong>
-              <span>Metas, promedios y desglose mes por mes</span>
+              <strong>Resumen anual</strong>
+              <span>Metas, promedios y desglose mes por mes del año elegido</span>
             </div>
           </button>
           <button type="button" class="menu-item" data-print-type="cultos">
@@ -489,11 +506,12 @@
         <div class="guide-item"><strong>Las marcas:</strong> <span class="badge-inline p">P</span> presente · <span class="badge-inline a">A</span> ausente · <span class="badge-inline e">E</span> excusa (avisó que no podía venir).</div>
         <div class="guide-item"><strong>1. La lista:</strong> Cada persona va una sola vez en <em>Personas</em> con su nombre, grupo, tipo, WhatsApp, sector, quién la invitó y notas.</div>
         <div class="guide-item"><strong>2. En cada fecha:</strong> Elige cualquier día, mes y año en el calendario de <em>Lista</em>, selecciona si es <em>Culto</em> o <em>Actividad</em> y marca P, A o E.</div>
-        <div class="guide-item"><strong>3. Persona nueva:</strong> Agrégala con tipo «Visitante» o «Nuevo» (si es Nuevo, puedes asignarle su Hermano/a Mayor).</div>
-        <div class="guide-item"><strong>4. No borres personas:</strong> Si alguien se fue de la iglesia, cambia su tipo a «Inactivo». Si necesitas borrar definitivamente, activa el <em>Modo Editor</em>.</div>
-        <div class="guide-item"><strong>5. Actividades especiales:</strong> Elige cualquier fecha y cambia el tipo a «Actividad» para poder ponerle nombre (vigilias, campañas, aniversario).</div>
-        <div class="guide-item"><strong>6. Equipo de visitas:</strong> En <em>Llamar</em> salen automáticamente quienes tengan 2 o más ausencias (A), los Nuevos y los Visitantes (cada uno con su color).</div>
-        <div class="guide-item"><strong>7. Automático:</strong> Las pestañas <em>Cultos</em>, <em>Resumen</em> y <em>Llamar</em> se calculan solas en todo momento.</div>
+        <div class="guide-item"><strong>3. Guardar día:</strong> Al pulsar <em>Guardar</em> al final de la lista, el día queda bloqueado (<em>Guardado</em>). Para volver a editarlo, activa <em>Modo Editor</em>.</div>
+        <div class="guide-item"><strong>4. Persona nueva:</strong> Agrégala con tipo «Visitante» o «Nuevo» (si es Nuevo, puedes asignarle su Hermano/a Mayor).</div>
+        <div class="guide-item"><strong>5. No borres personas:</strong> Si alguien se fue de la iglesia, cambia su tipo a «Inactivo». Si necesitas borrar definitivamente, activa el <em>Modo Editor</em>.</div>
+        <div class="guide-item"><strong>6. Actividades especiales:</strong> Elige cualquier fecha y cambia el tipo a «Actividad» para poder ponerle nombre (vigilias, campañas, aniversario).</div>
+        <div class="guide-item"><strong>7. Equipo de visitas:</strong> En <em>Llamar</em> salen automáticamente quienes tengan 2 o más ausencias (A), los Nuevos y los Visitantes (cada uno con su color).</div>
+        <div class="guide-item"><strong>8. Automático:</strong> Las pestañas <em>Cultos</em>, <em>Resumen</em> (con selector de año desde 2026) y <em>Llamar</em> se calculan solas en todo momento.</div>
       </div>
     </div>
   </div>

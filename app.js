@@ -6,6 +6,7 @@
 const STORAGE_KEY = 'vision_salvadora_asistencia_2027_v1';
 const THEME_KEY = 'vision_salvadora_theme_v1';
 const ADMIN_PASSWORD = 'jesusteama';
+const MIN_SUMMARY_YEAR = 2026;
 
 const INITIAL_PEOPLE = [
   { id: 'p-5', name: 'Alamna', grupo: 'Joven', tipo: '', hermanoMayorId: '', whatsapp: '', sector: '', firstVisit: '', invitedBy: '', notes: '', marks: {} },
@@ -38,14 +39,16 @@ const MONTHS_ES = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
 ];
 
-const GOALS_2027 = [
-  { key: 'avgSunday', title: 'Promedio del domingo', target: '45 a 50', desc: 'Domingos ya marcados' },
-  { key: 'avgWednesday', title: 'Promedio del miércoles', target: '25', desc: 'Miércoles ya marcados' },
-  { key: 'newAtLeast1', title: 'Nuevas con ≥ 1 culto', target: '15', desc: 'Primera vez en 2027' },
-  { key: 'newAtLeast3', title: 'Nuevas con ≥ 3 asistencias', target: '8', desc: 'Nuevas de 2027' },
-  { key: 'ivisParents', title: 'Padres Ivis Kids (≥ 1)', target: '4', desc: 'Familia Ivis Kids · Adulto' },
-  { key: 'callCount', title: 'Para llamar esta semana', target: '—', desc: 'Lista en Llamar' }
-];
+function getGoalsConfig(year) {
+  return [
+    { key: 'avgSunday', title: 'Promedio del domingo', target: '45 a 50', desc: `Domingos de ${year}` },
+    { key: 'avgWednesday', title: 'Promedio del miércoles', target: '25', desc: `Miércoles de ${year}` },
+    { key: 'newAtLeast1', title: 'Nuevas con ≥ 1 culto', target: '15', desc: `Primera vez en ${year}` },
+    { key: 'newAtLeast3', title: 'Nuevas con ≥ 3 asistencias', target: '8', desc: `Nuevas de ${year}` },
+    { key: 'ivisParents', title: 'Padres Ivis Kids (≥ 1)', target: '4', desc: `Familia Ivis Kids · Adulto (${year})` },
+    { key: 'callCount', title: 'Para llamar esta semana', target: '—', desc: 'Lista en Llamar' }
+  ];
+}
 
 function inferSessionTypeFromDate(isoDate, isActivity) {
   if (isActivity) return 'Actividad';
@@ -98,6 +101,7 @@ function cloneInitialState() {
     year: 2027,
     people: INITIAL_PEOPLE.map(p => ({ ...p, marks: {} })),
     sessions: buildDefaultSessions2027(),
+    lockedSessions: {},
     activeSessionKey: null
   };
 }
@@ -109,6 +113,7 @@ let personasFilter = 'activos';
 let llamarFilter = 'todos';
 let cultosFilter = 'con-datos';
 let editorModeEnabled = false;
+let selectedSummaryYear = Number(state.year || 2027);
 
 function loadState() {
   try {
@@ -127,6 +132,9 @@ function loadState() {
       ...p,
       marks: p.marks || {}
     }));
+    parsed.lockedSessions = parsed.lockedSessions && typeof parsed.lockedSessions === 'object'
+      ? parsed.lockedSessions
+      : {};
     return parsed;
   } catch {
     const def = cloneInitialState();
@@ -142,6 +150,28 @@ function saveState() {
     console.error(err);
     showToast('Error al guardar en el dispositivo');
   }
+}
+
+function isSessionLocked(sessionKey) {
+  return Boolean(state.lockedSessions && state.lockedSessions[sessionKey]);
+}
+
+function getAvailableSummaryYears() {
+  const years = new Set([MIN_SUMMARY_YEAR, 2027, new Date().getFullYear()]);
+  if (state.year) years.add(Number(state.year));
+  for (const s of state.sessions) {
+    if (s.date && /^\d{4}-/.test(s.date)) {
+      const y = Number(s.date.slice(0, 4));
+      if (y >= MIN_SUMMARY_YEAR) years.add(y);
+    }
+  }
+  for (const p of state.people) {
+    if (p.firstVisit && /^\d{4}-/.test(p.firstVisit)) {
+      const y = Number(p.firstVisit.slice(0, 4));
+      if (y >= MIN_SUMMARY_YEAR) years.add(y);
+    }
+  }
+  return Array.from(years).filter(y => !Number.isNaN(y) && y >= MIN_SUMMARY_YEAR).sort((a, b) => a - b);
 }
 
 function findClosestSessionKey(sessions) {
@@ -214,8 +244,9 @@ function getHermanoMayor(person) {
 /* ==========================================================================
    MOTOR DE CÁLCULO (Réplica Excel + regla 2+ Ausentes, Visitantes y Nuevos)
    ========================================================================== */
-function computeEngine() {
+function computeEngine(summaryYear = selectedSummaryYear) {
   const regularSessions = state.sessions.filter(s => !s.isActivity);
+  const yearPrefix = `${summaryYear}-`;
 
   // 1. Por culto + Presentes por sesión
   const bySession = state.sessions.map(s => {
@@ -280,6 +311,7 @@ function computeEngine() {
 
   for (const p of state.people) {
     let asistencias = 0;
+    let asistenciasYear = 0;
     let ultimaVez = '';
     let absentCount = 0;
 
@@ -287,6 +319,7 @@ function computeEngine() {
       const mark = p.marks[s.key] || '';
       if (!s.isActivity && mark === 'P') {
         asistencias++;
+        if (s.date && s.date.startsWith(yearPrefix)) asistenciasYear++;
         if (!ultimaVez || s.date > ultimaVez) ultimaVez = s.date;
       }
       if (mark === 'A') {
@@ -323,6 +356,7 @@ function computeEngine() {
 
     const metric = {
       asistencias,
+      asistenciasYear,
       ultimaVez,
       seguimiento,
       missedSundays,
@@ -338,9 +372,9 @@ function computeEngine() {
     }
   }
 
-  // 5. Resumen anual y mensual
-  const sundaysWithData = bySession.filter(x => x.type === 'Domingo' && x.presentes > 0);
-  const wednesdaysWithData = bySession.filter(x => x.type === 'Miércoles' && x.presentes > 0);
+  // 5. Resumen anual y mensual según summaryYear
+  const sundaysWithData = bySession.filter(x => x.type === 'Domingo' && x.presentes > 0 && x.date && x.date.startsWith(yearPrefix));
+  const wednesdaysWithData = bySession.filter(x => x.type === 'Miércoles' && x.presentes > 0 && x.date && x.date.startsWith(yearPrefix));
 
   const avgSunday = sundaysWithData.length
     ? Math.round(sundaysWithData.reduce((a, b) => a + b.presentes, 0) / sundaysWithData.length)
@@ -350,15 +384,15 @@ function computeEngine() {
     ? Math.round(wednesdaysWithData.reduce((a, b) => a + b.presentes, 0) / wednesdaysWithData.length)
     : null;
 
-  const newAtLeast1 = state.people.filter(p => p.firstVisit >= '2027-01-01' && (personMetrics[p.id]?.asistencias || 0) >= 1).length;
-  const newAtLeast3 = state.people.filter(p => p.firstVisit >= '2027-01-01' && (personMetrics[p.id]?.asistencias || 0) >= 3).length;
-  const ivisParents = state.people.filter(p => p.tipo === 'Familia Ivis Kids' && p.grupo === 'Adulto' && (personMetrics[p.id]?.asistencias || 0) >= 1).length;
+  const newAtLeast1 = state.people.filter(p => p.firstVisit && p.firstVisit.startsWith(yearPrefix) && (personMetrics[p.id]?.asistenciasYear || 0) >= 1).length;
+  const newAtLeast3 = state.people.filter(p => p.firstVisit && p.firstVisit.startsWith(yearPrefix) && (personMetrics[p.id]?.asistenciasYear || 0) >= 3).length;
+  const ivisParents = state.people.filter(p => p.tipo === 'Familia Ivis Kids' && p.grupo === 'Adulto' && (personMetrics[p.id]?.asistenciasYear || 0) >= 1).length;
 
   const monthly = MONTHS_ES.map((name, i) => {
     const mm = String(i + 1).padStart(2, '0');
-    const prefix = `2027-${mm}-`;
-    const doms = bySession.filter(x => x.type === 'Domingo' && x.presentes > 0 && x.date.startsWith(prefix));
-    const miers = bySession.filter(x => x.type === 'Miércoles' && x.presentes > 0 && x.date.startsWith(prefix));
+    const prefix = `${summaryYear}-${mm}-`;
+    const doms = bySession.filter(x => x.type === 'Domingo' && x.presentes > 0 && x.date && x.date.startsWith(prefix));
+    const miers = bySession.filter(x => x.type === 'Miércoles' && x.presentes > 0 && x.date && x.date.startsWith(prefix));
     const nuevas = state.people.filter(p => p.firstVisit && p.firstVisit.startsWith(prefix)).length;
 
     return {
@@ -372,6 +406,7 @@ function computeEngine() {
   });
 
   return {
+    summaryYear,
     bySession,
     sessionMap,
     lastSundayDate,
@@ -395,7 +430,7 @@ function computeEngine() {
    RENDERIZADO
    ========================================================================== */
 function renderAll() {
-  const engine = computeEngine();
+  const engine = computeEngine(selectedSummaryYear);
   renderSessionPicker(engine);
   renderListaView(engine);
   renderPersonasView(engine);
@@ -415,8 +450,8 @@ function renderEditorMenuState() {
   btn.classList.toggle('editor-active', editorModeEnabled);
   title.textContent = editorModeEnabled ? 'Modo Editor (Activado)' : 'Modo Editor (Desactivado)';
   desc.textContent = editorModeEnabled
-    ? 'Puedes borrar personas desde el panel Personas · Toca para desactivar'
-    : 'Requiere contraseña para habilitar el borrado de personas';
+    ? 'Puedes borrar personas y editar días guardados · Toca para desactivar'
+    : 'Requiere contraseña para habilitar el borrado y edición de días guardados';
 }
 
 function updateBadges(engine) {
@@ -435,6 +470,7 @@ function renderSessionPicker(engine) {
 
   const current = state.sessions.find(s => s.key === state.activeSessionKey) || state.sessions[0];
   const stat = engine.sessionMap[current.key];
+  const locked = isSessionLocked(current.key);
 
   const dateInput = document.getElementById('sessionDateInput');
   const typeSelect = document.getElementById('sessionTypeSelect');
@@ -456,6 +492,13 @@ function renderSessionPicker(engine) {
   const dot = document.getElementById('sessionMonthDot');
   dot.classList.toggle('hidden', !engine.trackedSundayKeys.has(current.key));
 
+  const lockBadge = document.getElementById('sessionLockBadge');
+  if (lockBadge) {
+    lockBadge.classList.toggle('hidden', !locked);
+    lockBadge.className = `pill ${locked ? 'pill-success' : 'pill-neutral'}`;
+    lockBadge.textContent = locked ? 'Guardado' : 'Abierto';
+  }
+
   document.getElementById('btnRenameActivity').classList.toggle('hidden', !current.isActivity);
 
   document.getElementById('statPresentes').textContent = stat.presentes;
@@ -464,9 +507,40 @@ function renderSessionPicker(engine) {
   document.getElementById('statSinMarcar').textContent = stat.sinMarcar;
 }
 
+function renderSessionSaveBar(sessionKey) {
+  const bar = document.getElementById('sessionSaveBar');
+  const title = document.getElementById('sessionSaveTitle');
+  const hint = document.getElementById('sessionSaveHint');
+  const btnSave = document.getElementById('btnSaveSessionDay');
+  const btnEdit = document.getElementById('btnEditSessionDay');
+  if (!bar || !title || !hint || !btnSave || !btnEdit) return;
+
+  const locked = isSessionLocked(sessionKey);
+  bar.classList.toggle('is-locked', locked);
+
+  if (locked) {
+    title.textContent = 'Día guardado y bloqueado';
+    hint.textContent = editorModeEnabled
+      ? 'Modo Editor activo: pulsa Editar para desbloquear y cambiar marcas.'
+      : 'Las marcas de este día están protegidas. Activa Modo Editor para editar.';
+    btnSave.textContent = 'Guardado';
+    btnSave.classList.add('saved-state');
+    btnSave.disabled = true;
+    btnEdit.classList.toggle('hidden', !editorModeEnabled);
+  } else {
+    title.textContent = 'Lista abierta';
+    hint.textContent = 'Al guardar, se bloquean Presente, Ausente y Excusa de este día.';
+    btnSave.textContent = 'Guardar';
+    btnSave.classList.remove('saved-state');
+    btnSave.disabled = false;
+    btnEdit.classList.add('hidden');
+  }
+}
+
 function renderListaView(engine) {
   const q = document.getElementById('searchLista').value.trim().toLowerCase();
   const key = state.activeSessionKey;
+  const locked = isSessionLocked(key);
 
   const filtered = state.people.filter(p => {
     if (!p.name.trim()) return false;
@@ -485,6 +559,7 @@ function renderListaView(engine) {
   const listEl = document.getElementById('attendanceList');
   if (!filtered.length) {
     listEl.innerHTML = `<div class="empty-state">No hay personas que coincidan con este filtro.</div>`;
+    renderSessionSaveBar(key);
     return;
   }
 
@@ -496,9 +571,10 @@ function renderListaView(engine) {
     const typeClass = p.tipo === 'Visitante' ? 'pill-visitor' : (p.tipo === 'Nuevo' ? 'pill-nuevo' : 'pill-blue');
     const typeTag = p.tipo ? `<span class="pill ${typeClass}">${escapeHtml(p.tipo)}</span>` : '';
     const mentor = getHermanoMayor(p);
+    const disabledAttr = locked ? 'disabled' : '';
 
     return `
-      <article class="person-card status-${mark}">
+      <article class="person-card status-${mark} ${locked ? 'locked' : ''}">
         <div class="person-top">
           <div>
             <h3 class="person-name">${escapeHtml(p.name)} ${callTag}</h3>
@@ -514,13 +590,15 @@ function renderListaView(engine) {
           </button>
         </div>
         <div class="mark-group" role="group" aria-label="Marcar asistencia de ${escapeHtml(p.name)}">
-          <button type="button" class="mark-btn ${mark === 'P' ? 'active' : ''}" data-mark="P" onclick="setMark('${p.id}', 'P')">P · Presente</button>
-          <button type="button" class="mark-btn ${mark === 'A' ? 'active' : ''}" data-mark="A" onclick="setMark('${p.id}', 'A')">A · Ausente</button>
-          <button type="button" class="mark-btn ${mark === 'E' ? 'active' : ''}" data-mark="E" onclick="setMark('${p.id}', 'E')">E · Excusa</button>
+          <button type="button" class="mark-btn ${mark === 'P' ? 'active' : ''}" data-mark="P" ${disabledAttr} onclick="setMark('${p.id}', 'P')">P · Presente</button>
+          <button type="button" class="mark-btn ${mark === 'A' ? 'active' : ''}" data-mark="A" ${disabledAttr} onclick="setMark('${p.id}', 'A')">A · Ausente</button>
+          <button type="button" class="mark-btn ${mark === 'E' ? 'active' : ''}" data-mark="E" ${disabledAttr} onclick="setMark('${p.id}', 'E')">E · Excusa</button>
         </div>
       </article>
     `;
   }).join('');
+
+  renderSessionSaveBar(key);
 }
 
 function updatePersonasCounts() {
@@ -735,6 +813,7 @@ function renderCultosView(engine) {
         <div>
           <span class="culto-date">${escapeHtml(formatSessionTitle(s))}</span>
           <span class="pill pill-neutral" style="margin-left:6px;">${escapeHtml(s.type)}</span>
+          ${isSessionLocked(s.key) ? `<span class="pill pill-success" style="margin-left:4px;">Guardado</span>` : ''}
         </div>
         <span class="culto-total">${s.presentes} P</span>
       </div>
@@ -750,13 +829,30 @@ function renderCultosView(engine) {
   `).join('');
 }
 
+function renderSummaryYearOptions() {
+  const select = document.getElementById('summaryYearSelect');
+  if (!select) return;
+  const years = getAvailableSummaryYears();
+  if (!years.includes(selectedSummaryYear)) {
+    selectedSummaryYear = years[years.length - 1] || MIN_SUMMARY_YEAR;
+  }
+  select.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+  select.value = String(selectedSummaryYear);
+}
+
 function renderResumenView(engine) {
+  renderSummaryYearOptions();
+  const titleEl = document.getElementById('summaryTitle');
+  const headingEl = document.getElementById('monthlyHeading');
+  if (titleEl) titleEl.textContent = `Resumen ${engine.summaryYear}`;
+  if (headingEl) headingEl.textContent = `Mes por mes · ${engine.summaryYear}`;
+
   const goalsGrid = document.getElementById('goalsGrid');
-  goalsGrid.innerHTML = GOALS_2027.map(g => `
+  goalsGrid.innerHTML = getGoalsConfig(engine.summaryYear).map(g => `
     <div class="goal-card">
       <p class="goal-title">${escapeHtml(g.title)}</p>
       <div class="goal-value">${engine.goals[g.key]}</div>
-      <div class="goal-target">Meta 2027: ${escapeHtml(g.target)} · ${escapeHtml(g.desc)}</div>
+      <div class="goal-target">Meta ${engine.summaryYear}: ${escapeHtml(g.target)} · ${escapeHtml(g.desc)}</div>
     </div>
   `).join('');
 
@@ -777,9 +873,13 @@ function renderResumenView(engine) {
    ACCIONES E INTERACCIONES
    ========================================================================== */
 function setMark(personId, mark) {
+  const key = state.activeSessionKey;
+  if (isSessionLocked(key)) {
+    showToast('Día guardado · Activa Modo Editor y pulsa Editar');
+    return;
+  }
   const person = state.people.find(p => p.id === personId);
   if (!person) return;
-  const key = state.activeSessionKey;
   if (person.marks[key] === mark) {
     delete person.marks[key];
   } else {
@@ -787,6 +887,29 @@ function setMark(personId, mark) {
   }
   saveState();
   renderAll();
+}
+
+function lockCurrentSessionDay() {
+  const key = state.activeSessionKey;
+  if (!key) return;
+  state.lockedSessions = state.lockedSessions || {};
+  state.lockedSessions[key] = true;
+  saveState();
+  renderAll();
+  showToast('Día guardado y bloqueado');
+}
+
+function unlockCurrentSessionDay() {
+  if (!editorModeEnabled) {
+    showToast('Activa el Modo Editor para editar días guardados');
+    return;
+  }
+  const key = state.activeSessionKey;
+  if (!key || !state.lockedSessions) return;
+  delete state.lockedSessions[key];
+  saveState();
+  renderAll();
+  showToast('Edición habilitada para este día');
 }
 
 function copyPhoneNumber(phone) {
@@ -897,7 +1020,7 @@ function openPersonModal(personId = null) {
     document.getElementById('personInvitedBy').value = p.invitedBy || '';
     document.getElementById('personNotes').value = p.notes || '';
 
-    const engine = computeEngine();
+    const engine = computeEngine(selectedSummaryYear);
     const m = engine.personMetrics[p.id];
     document.getElementById('previewAsistencias').textContent = m.asistencias;
     document.getElementById('previewUltima').textContent = formatDateShort(m.ultimaVez);
@@ -953,7 +1076,7 @@ function exportJson() {
 }
 
 function exportCsv() {
-  const engine = computeEngine();
+  const engine = computeEngine(selectedSummaryYear);
   const headers = ['Nombre', 'Grupo', 'Tipo', 'Hermano/a Mayor', 'WhatsApp', 'Sector', 'Primera vez', 'Invitado por', 'Notas', 'Asistencias', 'Última vez', 'Ausencias (A)', 'Seguimiento'];
   const sessionHeaders = state.sessions.map(s => s.isActivity ? s.label : s.date);
   const rows = [headers.concat(sessionHeaders)];
@@ -1021,7 +1144,7 @@ async function downloadBlob(blob, filename) {
    IMPRESIÓN LIMPIA (@media print)
    ========================================================================== */
 function printReport(type) {
-  const engine = computeEngine();
+  const engine = computeEngine(selectedSummaryYear);
   const area = document.getElementById('printArea');
   const today = new Date().toLocaleDateString('es-DO');
 
@@ -1077,7 +1200,7 @@ function printReport(type) {
       </table>
     `;
   } else if (type === 'resumen') {
-    title = 'Resumen anual de asistencia 2027';
+    title = `Resumen anual de asistencia ${engine.summaryYear}`;
     summaryBar = `
       <span>Prom. Domingo: <strong>${engine.goals.avgSunday}</strong> (Meta 45-50)</span>
       <span>Prom. Miércoles: <strong>${engine.goals.avgWednesday}</strong> (Meta 25)</span>
@@ -1101,7 +1224,7 @@ function printReport(type) {
       </table>
     `;
   } else {
-    title = 'Historial por culto · 2027';
+    title = `Historial por culto · ${engine.summaryYear}`;
     const rows = engine.bySession.filter(s => s.presentes > 0 || s.excusas > 0 || s.ausentes > 0);
     tableHtml = `
       <table class="print-table">
@@ -1218,6 +1341,25 @@ function bindEvents() {
     openModal('guideModal');
   });
 
+  // Selector de año en Resumen
+  const summaryYearSelect = document.getElementById('summaryYearSelect');
+  if (summaryYearSelect) {
+    summaryYearSelect.addEventListener('change', () => {
+      const nextYear = Number(summaryYearSelect.value);
+      if (!Number.isNaN(nextYear) && nextYear >= MIN_SUMMARY_YEAR) {
+        selectedSummaryYear = nextYear;
+        renderResumenView(computeEngine(selectedSummaryYear));
+      }
+    });
+  }
+
+  // Botones Guardar / Editar día al final de Lista
+  const btnSaveDay = document.getElementById('btnSaveSessionDay');
+  if (btnSaveDay) btnSaveDay.addEventListener('click', lockCurrentSessionDay);
+
+  const btnEditDay = document.getElementById('btnEditSessionDay');
+  if (btnEditDay) btnEditDay.addEventListener('click', unlockCurrentSessionDay);
+
   // Selector de calendario libre + tipo
   const dateInput = document.getElementById('sessionDateInput');
   const typeSelect = document.getElementById('sessionTypeSelect');
@@ -1314,9 +1456,9 @@ function bindEvents() {
   });
 
   // Búsquedas
-  document.getElementById('searchLista').addEventListener('input', () => renderListaView(computeEngine()));
-  document.getElementById('searchPersonas').addEventListener('input', () => renderPersonasView(computeEngine()));
-  document.getElementById('searchLlamar').addEventListener('input', () => renderLlamarView(computeEngine()));
+  document.getElementById('searchLista').addEventListener('input', () => renderListaView(computeEngine(selectedSummaryYear)));
+  document.getElementById('searchPersonas').addEventListener('input', () => renderPersonasView(computeEngine(selectedSummaryYear)));
+  document.getElementById('searchLlamar').addEventListener('input', () => renderLlamarView(computeEngine(selectedSummaryYear)));
 
   // Chips de filtro
   document.getElementById('listaFilterChips').addEventListener('click', e => {
@@ -1324,7 +1466,7 @@ function bindEvents() {
     if (!chip) return;
     listaFilter = chip.dataset.filter;
     document.querySelectorAll('#listaFilterChips .chip').forEach(c => c.classList.toggle('active', c === chip));
-    renderListaView(computeEngine());
+    renderListaView(computeEngine(selectedSummaryYear));
   });
 
   document.getElementById('personasFilterChips').addEventListener('click', e => {
@@ -1332,7 +1474,7 @@ function bindEvents() {
     if (!chip) return;
     personasFilter = chip.dataset.pfilter;
     document.querySelectorAll('#personasFilterChips .chip').forEach(c => c.classList.toggle('active', c === chip));
-    renderPersonasView(computeEngine());
+    renderPersonasView(computeEngine(selectedSummaryYear));
   });
 
   document.getElementById('llamarFilterChips').addEventListener('click', e => {
@@ -1340,7 +1482,7 @@ function bindEvents() {
     if (!chip) return;
     llamarFilter = chip.dataset.lfilter;
     document.querySelectorAll('#llamarFilterChips .chip').forEach(c => c.classList.toggle('active', c === chip));
-    renderLlamarView(computeEngine());
+    renderLlamarView(computeEngine(selectedSummaryYear));
   });
 
   document.getElementById('cultosFilterChips').addEventListener('click', e => {
@@ -1348,7 +1490,7 @@ function bindEvents() {
     if (!chip) return;
     cultosFilter = chip.dataset.cfilter;
     document.querySelectorAll('#cultosFilterChips .chip').forEach(c => c.classList.toggle('active', c === chip));
-    renderCultosView(computeEngine());
+    renderCultosView(computeEngine(selectedSummaryYear));
   });
 
   // Exportar / Importar / Modo Editor / Reset
@@ -1370,6 +1512,9 @@ function bindEvents() {
           ...p,
           marks: p.marks || {}
         }));
+        imported.lockedSessions = imported.lockedSessions && typeof imported.lockedSessions === 'object'
+          ? imported.lockedSessions
+          : {};
         state = imported;
         saveState();
         closeModal('menuModal');
@@ -1402,6 +1547,7 @@ function bindEvents() {
     if (!confirm('¿Restablecer a las 23 personas iniciales del Excel 2027? Se borrarán los cambios actuales.')) return;
     state = cloneInitialState();
     state.activeSessionKey = findClosestSessionKey(state.sessions);
+    selectedSummaryYear = state.year;
     saveState();
     closeModal('menuModal');
     renderAll();
@@ -1450,6 +1596,9 @@ function normalizeRemoteState(remote) {
       marks: p.marks || {}
     })),
     sessions: remote.sessions,
+    lockedSessions: remote.lockedSessions && typeof remote.lockedSessions === 'object'
+      ? remote.lockedSessions
+      : {},
     activeSessionKey: remote.activeSessionKey || state.activeSessionKey,
     updatedAt: Number(remote.updatedAt || 0)
   };
@@ -1463,7 +1612,8 @@ function applyRemoteState(remote) {
     church: normalized.church,
     year: normalized.year,
     people: normalized.people,
-    sessions: normalized.sessions
+    sessions: normalized.sessions,
+    lockedSessions: normalized.lockedSessions
   });
 
   if (serialized === lastRemoteJson) return;
@@ -1527,6 +1677,7 @@ async function pushStateToFirebase() {
     year: state.year,
     people: state.people,
     sessions: state.sessions,
+    lockedSessions: state.lockedSessions || {},
     updatedAt: state.updatedAt
   };
 
@@ -1541,7 +1692,8 @@ async function pushStateToFirebase() {
         church: payload.church,
         year: payload.year,
         people: payload.people,
-        sessions: payload.sessions
+        sessions: payload.sessions,
+        lockedSessions: payload.lockedSessions
       });
     }
   } catch (err) {
