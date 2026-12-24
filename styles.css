@@ -994,6 +994,40 @@ html[data-theme="light"] .nav-item.active { color: var(--accent); }
 .form-group { display: flex; flex-direction: column; gap: 5px; }
 .form-group label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); }
 
+.mentor-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mentor-count-hint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--nuevo);
+}
+
+.mentor-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.mentor-search-wrap svg {
+  position: absolute;
+  left: 11px;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.mentor-search-wrap input {
+  padding-left: 35px !important;
+  height: 38px;
+  font-size: 0.86rem !important;
+}
+
 .form-group input,
 .form-group select,
 .form-group textarea {

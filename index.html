@@ -334,9 +334,16 @@
             </select>
           </div>
         </div>
-        <!-- Casilla desplegable visible únicamente cuando Tipo = "Nuevo" -->
+        <!-- Buscador + lista desplegable visible únicamente cuando Tipo = "Nuevo" -->
         <div class="form-group hidden" id="hermanoMayorGroup">
-          <label for="personHermanoMayor">Hermano/a Mayor</label>
+          <div class="mentor-label-row">
+            <label for="personHermanoMayor">Hermano/a Mayor</label>
+            <span class="mentor-count-hint" id="hermanoMayorCountHint">0 miembros</span>
+          </div>
+          <div class="mentor-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="personHermanoMayorSearch" placeholder="Buscar hermano/a mayor por nombre..." autocomplete="off" />
+          </div>
           <select id="personHermanoMayor">
             <option value="">— Sin asignar —</option>
           </select>

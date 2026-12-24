@@ -241,6 +241,14 @@ function getHermanoMayor(person) {
   return mentor;
 }
 
+function normalizeText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
 /* ==========================================================================
    MOTOR DE CÁLCULO (Réplica Excel + regla 2+ Ausentes, Visitantes y Nuevos)
    ========================================================================== */
@@ -967,35 +975,66 @@ function closeModal(id) {
   document.getElementById(id).classList.add('hidden');
 }
 
-function populateHermanoMayorOptions(currentPersonId = '', selectedId = '') {
+function populateHermanoMayorOptions(currentPersonId = '', selectedId = '', searchQuery = '') {
   const select = document.getElementById('personHermanoMayor');
+  const hint = document.getElementById('hermanoMayorCountHint');
   if (!select) return;
 
-  const members = state.people
+  const normalizedQuery = normalizeText(searchQuery);
+
+  const menteeCounts = {};
+  for (const person of state.people) {
+    if (person.tipo === 'Nuevo' && person.hermanoMayorId) {
+      menteeCounts[person.hermanoMayorId] = (menteeCounts[person.hermanoMayorId] || 0) + 1;
+    }
+  }
+
+  const allMembers = state.people
     .filter(p => p.tipo === 'Miembro' && p.id !== currentPersonId && p.name.trim())
     .sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
-  select.innerHTML =
-    `<option value="">— Sin asignar —</option>` +
-    members.map(m => {
-      const waNote = m.whatsapp ? ` (${m.whatsapp})` : '';
-      return `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}${escapeHtml(waNote)}</option>`;
-    }).join('');
+  const filteredMembers = normalizedQuery
+    ? allMembers.filter(m => {
+        const hay = normalizeText(`${m.name} ${m.whatsapp || ''} ${m.sector || ''}`);
+        return hay.includes(normalizedQuery) || m.id === selectedId;
+      })
+    : allMembers;
 
-  select.value = selectedId || '';
+  if (hint) {
+    hint.textContent = normalizedQuery
+      ? `${filteredMembers.length} de ${allMembers.length} miembros`
+      : `${allMembers.length} miembros`;
+  }
+
+  const options = [`<option value="">${filteredMembers.length ? '— Sin asignar —' : '— Sin coincidencias —'}</option>`];
+
+  for (const m of filteredMembers) {
+    const parts = [m.name];
+    if (m.whatsapp) parts.push(m.whatsapp);
+    const assigned = menteeCounts[m.id] || 0;
+    if (assigned > 0) parts.push(`${assigned} ${assigned === 1 ? 'nuevo' : 'nuevos'}`);
+    options.push(`<option value="${escapeHtml(m.id)}">${escapeHtml(parts.join(' · '))}</option>`);
+  }
+
+  select.innerHTML = options.join('');
+  select.value = selectedId && allMembers.some(m => m.id === selectedId) ? selectedId : '';
 }
 
-function syncHermanoMayorField(currentPersonId = '', selectedId = '') {
+function syncHermanoMayorField(currentPersonId = '', selectedId = '', resetSearch = false) {
   const typeVal = document.getElementById('personType').value;
   const wrap = document.getElementById('hermanoMayorGroup');
   const select = document.getElementById('personHermanoMayor');
+  const searchInput = document.getElementById('personHermanoMayorSearch');
   if (!wrap || !select) return;
 
   if (typeVal === 'Nuevo') {
-    populateHermanoMayorOptions(currentPersonId, selectedId);
+    if (resetSearch && searchInput) searchInput.value = '';
+    const query = searchInput ? searchInput.value : '';
+    populateHermanoMayorOptions(currentPersonId, selectedId, query);
     wrap.classList.remove('hidden');
   } else {
     wrap.classList.add('hidden');
+    if (searchInput) searchInput.value = '';
     select.value = '';
   }
 }
@@ -1013,7 +1052,7 @@ function openPersonModal(personId = null) {
     document.getElementById('personName').value = p.name;
     document.getElementById('personGroup').value = p.grupo || '';
     document.getElementById('personType').value = p.tipo || '';
-    syncHermanoMayorField(p.id, p.hermanoMayorId || '');
+    syncHermanoMayorField(p.id, p.hermanoMayorId || '', true);
     document.getElementById('personWhatsapp').value = p.whatsapp || '';
     document.getElementById('personFirstVisit').value = p.firstVisit || '';
     document.getElementById('personSector').value = p.sector || '';
@@ -1030,7 +1069,7 @@ function openPersonModal(personId = null) {
     document.getElementById('personModalTitle').textContent = 'Nueva persona';
     document.getElementById('personId').value = '';
     document.getElementById('personType').value = 'Visitante';
-    syncHermanoMayorField('', '');
+    syncHermanoMayorField('', '', true);
     preview.classList.add('hidden');
   }
 
@@ -1421,8 +1460,18 @@ function bindEvents() {
   document.getElementById('personType').addEventListener('change', () => {
     const currentId = document.getElementById('personId').value;
     const existing = currentId ? state.people.find(x => x.id === currentId) : null;
-    syncHermanoMayorField(currentId, existing?.hermanoMayorId || '');
+    syncHermanoMayorField(currentId, existing?.hermanoMayorId || '', true);
   });
+
+  const hermanoMayorSearch = document.getElementById('personHermanoMayorSearch');
+  if (hermanoMayorSearch) {
+    hermanoMayorSearch.addEventListener('input', () => {
+      const currentId = document.getElementById('personId').value;
+      const select = document.getElementById('personHermanoMayor');
+      const selectedId = select ? select.value : '';
+      populateHermanoMayorOptions(currentId, selectedId, hermanoMayorSearch.value);
+    });
+  }
 
   document.getElementById('personForm').addEventListener('submit', e => {
     e.preventDefault();
