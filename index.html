@@ -76,24 +76,24 @@
           Renombrar esta actividad especial
         </button>
 
-        <!-- Contadores en vivo del culto -->
-        <div class="mini-stats-grid">
-          <div class="mini-stat stat-p">
+        <!-- Contadores en vivo del culto (clickeables como filtro) -->
+        <div class="mini-stats-grid" id="listaStatFilters" role="group" aria-label="Filtrar lista por estado de asistencia">
+          <button type="button" class="mini-stat stat-p" data-stat-filter="P" aria-pressed="false" title="Filtrar presentes">
             <span class="mini-stat-value" id="statPresentes">0</span>
             <span class="mini-stat-label">Presentes</span>
-          </div>
-          <div class="mini-stat stat-a">
+          </button>
+          <button type="button" class="mini-stat stat-a" data-stat-filter="A" aria-pressed="false" title="Filtrar ausentes">
             <span class="mini-stat-value" id="statAusentes">0</span>
             <span class="mini-stat-label">Ausentes</span>
-          </div>
-          <div class="mini-stat stat-e">
+          </button>
+          <button type="button" class="mini-stat stat-e" data-stat-filter="E" aria-pressed="false" title="Filtrar excusas">
             <span class="mini-stat-value" id="statExcusas">0</span>
             <span class="mini-stat-label">Excusas</span>
-          </div>
-          <div class="mini-stat stat-n">
+          </button>
+          <button type="button" class="mini-stat stat-n" data-stat-filter="sin-marcar" aria-pressed="false" title="Filtrar pendientes">
             <span class="mini-stat-value" id="statSinMarcar">0</span>
             <span class="mini-stat-label">Pend.</span>
-          </div>
+          </button>
         </div>
       </div>
 
@@ -112,10 +112,6 @@
       <!-- Chips de filtro rápido -->
       <div class="chips-scroll" id="listaFilterChips" role="group" aria-label="Filtrar lista">
         <button type="button" class="chip active" data-filter="todos">Todos</button>
-        <button type="button" class="chip" data-filter="sin-marcar">Sin marcar</button>
-        <button type="button" class="chip" data-filter="P">Presentes</button>
-        <button type="button" class="chip" data-filter="A">Ausentes</button>
-        <button type="button" class="chip" data-filter="E">Excusas</button>
         <button type="button" class="chip" data-filter="Adulto">Adultos</button>
         <button type="button" class="chip" data-filter="Joven">Jóvenes</button>
         <button type="button" class="chip" data-filter="Niño">Niños</button>

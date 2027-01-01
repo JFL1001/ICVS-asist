@@ -398,7 +398,7 @@ html[data-theme="light"] .pill-purple { color: var(--accent); }
 .pill-visitor { background: var(--visitor-soft); color: var(--visitor); }
 .pill-nuevo { background: var(--nuevo-soft); color: var(--nuevo); }
 
-/* Estadísticas rápidas del culto */
+/* Estadísticas rápidas del culto (clickeables como filtro) */
 .mini-stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -412,6 +412,18 @@ html[data-theme="light"] .pill-purple { color: var(--accent); }
   text-align: center;
   border: 1px solid var(--border-color);
   background: var(--bg-input);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.mini-stat:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-strong);
+}
+
+.mini-stat:active {
+  transform: scale(0.96);
 }
 
 .mini-stat-value {
@@ -432,6 +444,30 @@ html[data-theme="light"] .pill-purple { color: var(--accent); }
 .stat-a .mini-stat-value { color: var(--danger); }
 .stat-e .mini-stat-value { color: var(--warning); }
 .stat-n .mini-stat-value { color: var(--text-secondary); }
+
+.mini-stat.stat-p.active {
+  background: var(--success-soft);
+  border-color: var(--success);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+}
+
+.mini-stat.stat-a.active {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.22);
+}
+
+.mini-stat.stat-e.active {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+}
+
+.mini-stat.stat-n.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22);
+}
 
 /* Buscador y Botones */
 .toolbar {

@@ -250,13 +250,21 @@ function normalizeText(value) {
 }
 
 /* ==========================================================================
-   MOTOR DE CÁLCULO (Réplica Excel + regla 2+ Ausentes, Visitantes y Nuevos)
+   MOTOR DE CÁLCULO (Réplica Excel + racha consecutiva de ausencias)
    ========================================================================== */
 function computeEngine(summaryYear = selectedSummaryYear) {
   const regularSessions = state.sessions.filter(s => !s.isActivity);
   const yearPrefix = `${summaryYear}-`;
 
-  // 1. Por culto + Presentes por sesión
+  const orderedSessions = [...state.sessions].sort((a, b) => {
+    if (!a.date && !b.date) return a.key.localeCompare(b.key);
+    if (!a.date) return 1;
+    if (!b.date) return -1;
+    const cmp = a.date.localeCompare(b.date);
+    if (cmp !== 0) return cmp;
+    return Number(Boolean(a.isActivity)) - Number(Boolean(b.isActivity));
+  });
+
   const bySession = state.sessions.map(s => {
     let presentes = 0, adultos = 0, jovenes = 0, ninos = 0, visitantes = 0, excusas = 0, ausentes = 0, sinMarcar = 0;
 
@@ -297,7 +305,6 @@ function computeEngine(summaryYear = selectedSummaryYear) {
 
   const sessionMap = Object.fromEntries(bySession.map(x => [x.key, x]));
 
-  // 2. Último domingo con presentes > 0
   let lastSundayDate = '';
   for (const s of regularSessions) {
     if (s.type === 'Domingo' && sessionMap[s.key].presentes > 0) {
@@ -306,14 +313,12 @@ function computeEngine(summaryYear = selectedSummaryYear) {
   }
   const lastSundayMonth = lastSundayDate ? lastSundayDate.slice(0, 7) : '';
 
-  // 3. Domingos del mismo mes que lastSundayDate con presentes > 0
   const trackedSundayKeys = new Set(
     regularSessions
       .filter(s => s.type === 'Domingo' && sessionMap[s.key].presentes > 0 && lastSundayMonth && s.date.startsWith(lastSundayMonth))
       .map(s => s.key)
   );
 
-  // 4. Métricas por persona + Llamar (2+ Ausentes 'A', Nuevos y Visitantes)
   const personMetrics = {};
   const callList = [];
 
@@ -321,7 +326,6 @@ function computeEngine(summaryYear = selectedSummaryYear) {
     let asistencias = 0;
     let asistenciasYear = 0;
     let ultimaVez = '';
-    let absentCount = 0;
 
     for (const s of state.sessions) {
       const mark = p.marks[s.key] || '';
@@ -330,10 +334,23 @@ function computeEngine(summaryYear = selectedSummaryYear) {
         if (s.date && s.date.startsWith(yearPrefix)) asistenciasYear++;
         if (!ultimaVez || s.date > ultimaVez) ultimaVez = s.date;
       }
-      if (mark === 'A') {
-        absentCount++;
-      }
     }
+
+    let consecutiveAbsences = 0;
+    let streakBrokenByPresent = false;
+    for (let i = orderedSessions.length - 1; i >= 0; i--) {
+      const s = orderedSessions[i];
+      const mark = p.marks[s.key] || '';
+      if (!mark) continue; // días sin pasar lista no rompen ni suman
+      if (mark === 'P') {
+        streakBrokenByPresent = true;
+        break;
+      }
+      if (mark === 'E') continue; // excusa no cuenta como falta
+      if (mark === 'A') consecutiveAbsences++;
+    }
+
+    const absentCount = consecutiveAbsences;
 
     let missedSundays = 0;
     const isEmpty = !p.name.trim();
@@ -350,7 +367,7 @@ function computeEngine(summaryYear = selectedSummaryYear) {
       }
     }
 
-    const hasTwoOrMoreAbsences = !isEmpty && !isInactive && absentCount >= 2;
+    const hasTwoOrMoreAbsences = !isEmpty && !isInactive && !streakBrokenByPresent && consecutiveAbsences >= 2;
     const categories = [];
     if (!isEmpty && !isInactive) {
       if (isNuevo) categories.push('Nuevo');
@@ -380,7 +397,6 @@ function computeEngine(summaryYear = selectedSummaryYear) {
     }
   }
 
-  // 5. Resumen anual y mensual según summaryYear
   const sundaysWithData = bySession.filter(x => x.type === 'Domingo' && x.presentes > 0 && x.date && x.date.startsWith(yearPrefix));
   const wednesdaysWithData = bySession.filter(x => x.type === 'Miércoles' && x.presentes > 0 && x.date && x.date.startsWith(yearPrefix));
 
@@ -471,6 +487,19 @@ function updateBadges(engine) {
   headerBadge.textContent = count;
 }
 
+function syncListaFilterControls() {
+  document.querySelectorAll('#listaStatFilters [data-stat-filter]').forEach(btn => {
+    const isActive = listaFilter === btn.dataset.statFilter;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+
+  document.querySelectorAll('#listaFilterChips .chip').forEach(chip => {
+    const isActive = listaFilter === chip.dataset.filter;
+    chip.classList.toggle('active', isActive);
+  });
+}
+
 function renderSessionPicker(engine) {
   if (!state.activeSessionKey || !engine.sessionMap[state.activeSessionKey]) {
     state.activeSessionKey = state.sessions[0].key;
@@ -513,6 +542,7 @@ function renderSessionPicker(engine) {
   document.getElementById('statAusentes').textContent = stat.ausentes;
   document.getElementById('statExcusas').textContent = stat.excusas;
   document.getElementById('statSinMarcar').textContent = stat.sinMarcar;
+  syncListaFilterControls();
 }
 
 function renderSessionSaveBar(sessionKey) {
@@ -546,6 +576,7 @@ function renderSessionSaveBar(sessionKey) {
 }
 
 function renderListaView(engine) {
+  syncListaFilterControls();
   const q = document.getElementById('searchLista').value.trim().toLowerCase();
   const key = state.activeSessionKey;
   const locked = isSessionLocked(key);
@@ -733,7 +764,7 @@ function renderLlamarView(engine) {
   updateLlamarCounts(engine);
 
   const ctx = document.getElementById('llamarContextText');
-  ctx.innerHTML = `Se listan quienes tienen <strong>2+ ausencias (A)</strong>, los <strong>Nuevos</strong> (verde azulado) y los <strong>Visitantes</strong> (morado). La excusa (<strong>E</strong>) no cuenta como falta.`;
+  ctx.innerHTML = `Se listan quienes tienen <strong>2+ ausencias consecutivas (A)</strong>, los <strong>Nuevos</strong> (verde azulado) y los <strong>Visitantes</strong> (morado). La excusa (<strong>E</strong>) no cuenta como falta y venir (<strong>P</strong>) limpia la racha.`;
 
   const q = (document.getElementById('searchLlamar')?.value || '').trim().toLowerCase();
 
@@ -778,7 +809,7 @@ function renderLlamarView(engine) {
             <div class="person-meta">
               ${p.sector ? `<span>Sector: ${escapeHtml(p.sector)}</span>` : ''}
               <span>· Última vez: ${formatDateShort(ultimaVez)}</span>
-              ${mentor ? `· Hno/a Mayor: ${escapeHtml(mentor.name)}` : ''}
+              ${mentor ? `<span>· Hno/a Mayor: ${escapeHtml(mentor.name)}</span>` : ''}
               ${p.invitedBy ? `· Invitado por: ${escapeHtml(p.invitedBy)}` : ''}
             </div>
             ${p.notes ? `<div class="person-meta"><em>${escapeHtml(p.notes)}</em></div>` : ''}
@@ -1509,12 +1540,23 @@ function bindEvents() {
   document.getElementById('searchPersonas').addEventListener('input', () => renderPersonasView(computeEngine(selectedSummaryYear)));
   document.getElementById('searchLlamar').addEventListener('input', () => renderLlamarView(computeEngine(selectedSummaryYear)));
 
+  // Filtros directos desde los 4 cuadros de estadísticas (toggle P / A / E / sin-marcar)
+  const statFiltersEl = document.getElementById('listaStatFilters');
+  if (statFiltersEl) {
+    statFiltersEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-stat-filter]');
+      if (!btn) return;
+      const targetFilter = btn.dataset.statFilter;
+      listaFilter = listaFilter === targetFilter ? 'todos' : targetFilter;
+      renderListaView(computeEngine(selectedSummaryYear));
+    });
+  }
+
   // Chips de filtro
   document.getElementById('listaFilterChips').addEventListener('click', e => {
     const chip = e.target.closest('.chip');
     if (!chip) return;
     listaFilter = chip.dataset.filter;
-    document.querySelectorAll('#listaFilterChips .chip').forEach(c => c.classList.toggle('active', c === chip));
     renderListaView(computeEngine(selectedSummaryYear));
   });
 
